@@ -1,0 +1,80 @@
+---
+title: Component anatomy
+description: What a component file looks like in Angular, Vue, React and Svelte.
+sidebar:
+  order: 2
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import { seedContacts } from '../../../shared/contacts';
+
+import { ContactCard as NgCard } from '../../../demos/anatomy/angular/contact-card';
+import VueCard from '../../../demos/anatomy/vue/ContactCard.vue';
+import { ContactCard as ReactCard } from '../../../demos/anatomy/react/ContactCard';
+import SvelteCard from '../../../demos/anatomy/svelte/ContactCard.svelte';
+
+import angular from '../../../demos/anatomy/angular/contact-card.ts?raw';
+import vue from '../../../demos/anatomy/vue/ContactCard.vue?raw';
+import react from '../../../demos/anatomy/react/ContactCard.tsx?raw';
+import svelte from '../../../demos/anatomy/svelte/ContactCard.svelte?raw';
+
+export const contact = seedContacts[0];
+
+**One line:** a component bundles a piece of UI with its data and behaviour. Each framework puts the
+same five parts — inputs, local state, derived values, events and styles — in a different shape.
+
+## Mental model
+
+- **Angular:** a **class** with a decorator. Fields are the state, methods are the behaviour, and
+  the template is a string or a separate `.html` file.
+- **Vue:** a **single-file component** (`.vue`) with three blocks: `<script setup>`, `<template>`
+  and `<style>`. The script runs **once** per component.
+- **React:** a **function** that returns JSX. It runs again on **every render**, so state lives in
+  hooks, not in local variables.
+- **Svelte:** a `.svelte` file that looks like HTML with a `<script>`. The compiler turns it into
+  plain JavaScript; the script runs **once**.
+
+## The Contact card
+
+A card that receives a contact, keeps its own "favourite" state and tells the parent when it changes.
+
+<Compare
+  code={{ angular, vue, react, svelte }}
+  files={{
+    angular: 'contact-card.ts',
+    vue: 'ContactCard.vue',
+    react: 'ContactCard.tsx',
+    svelte: 'ContactCard.svelte',
+  }}
+>
+  <NgCard slot="angular" contact={contact} client:load />
+  <VueCard slot="vue" contact={contact} client:load />
+  <ReactCard slot="react" contact={contact} client:load />
+  <SvelteCard slot="svelte" contact={contact} client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="anatomy" />
+
+## Gotchas
+
+- **React re-runs the whole function.** A plain `let count = 0` resets on every render — use
+  `useState`. In Vue and Svelte a plain `let` in the script is fine, but it is not reactive.
+- **Copying a prop into state** (as the card does with `favourite`) only reads the prop once.
+  If the parent later changes it, the card will not follow. That is fine for an initial value;
+  for a live value read the prop directly.
+- **Angular inputs are not ready in the constructor.** Read them in `ngOnInit`, in `computed()`,
+  or in the template.
+- **Vue: don't destructure `props`** in old code — before Vue 3.5 it lost reactivity. Since 3.5,
+  `const { contact } = defineProps()` stays reactive.
+- **Styles:** Angular, Vue (`scoped`) and Svelte scope styles to the component. Plain CSS in React
+  is global; use CSS Modules (as above) to scope it.
+
+## Further reading
+
+- [Angular: Anatomy of a component](https://angular.dev/guide/components)
+- [Vue: Single-file components](https://vuejs.org/guide/scaling-up/sfc.html)
+- [React: Your first component](https://react.dev/learn/your-first-component)
+- [Svelte: .svelte files](https://svelte.dev/docs/svelte/svelte-files)

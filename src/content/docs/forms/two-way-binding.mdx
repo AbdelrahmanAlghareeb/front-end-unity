@@ -1,0 +1,121 @@
+---
+title: Two-way bound forms
+description: The same Contact form with Angular template-driven forms, Vue v-model, React controlled inputs and Svelte bind.
+sidebar:
+  order: 2
+---
+
+import Compare from '../../../components/Compare.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ContactFormTemplate as NgForm } from '../../../demos/forms/angular/contact-form-template';
+import VueForm from '../../../demos/forms/vue/ContactForm.vue';
+import { ControlledForm as ReactForm } from '../../../demos/forms/react/ControlledForm';
+import SvelteForm from '../../../demos/forms/svelte/ContactForm.svelte';
+
+import angular from '../../../demos/forms/angular/contact-form-template.ts?raw';
+import vue from '../../../demos/forms/vue/ContactForm.vue?raw';
+import react from '../../../demos/forms/react/ControlledForm.tsx?raw';
+import svelte from '../../../demos/forms/svelte/ContactForm.svelte?raw';
+
+**One line:** each input is tied to a field in your component's state; typing updates the state,
+and changing the state updates the input.
+
+| Framework | Approach                                 | Version                                                     |
+| --------- | ---------------------------------------- | ----------------------------------------------------------- |
+| Angular   | Template-driven forms (`[(ngModel)]`)    | <VersionBadge since="2.0" />                                |
+| Vue       | `v-model`                                | <VersionBadge since="2.0" />                                |
+| React     | Controlled inputs (`value` + `onChange`) | <VersionBadge since="16.8" />                               |
+| Svelte    | Runes + `bind:value` · function bindings | <VersionBadge since="5.0" /> · <VersionBadge since="5.9" /> |
+
+## Mental model
+
+- **Angular template-driven:** `ngModel` creates a form control for each input behind the scenes.
+  You get validity, touched and errors per field, and validation comes from HTML-like attributes
+  (`required`, `minlength`, `email`, `pattern`).
+- **Vue / Svelte:** `v-model` and `bind:` are sugar for "set the value, listen for input". The
+  framework gives you no validation — you compute errors from the data.
+- **React:** no sugar. A _controlled_ input gets `value` from state and an `onChange` that sets it,
+  and the whole component re-renders on every keystroke.
+
+Errors show after you leave a field or press **Save**. Try `ada@example.com` for a server error.
+
+<Compare
+  code={{ angular, vue, react, svelte }}
+  files={{
+    angular: 'contact-form-template.ts',
+    vue: 'ContactForm.vue',
+    react: 'ControlledForm.tsx',
+    svelte: 'ContactForm.svelte',
+  }}
+>
+  <NgForm slot="angular" client:only="@analogjs/astro-angular" />
+  <VueForm slot="vue" client:only="vue" />
+  <ReactForm slot="react" client:only="react" />
+  <SvelteForm slot="svelte" client:only="svelte" />
+</Compare>
+
+All four use the same rules from `shared/validation.ts`; Angular expresses them with its own
+validator attributes.
+
+## Older ways
+
+You will still meet these in existing code.
+
+**Vue Options API** <VersionBadge since="2.0" status="legacy" /> — still supported in Vue 3:
+
+```vue
+<script>
+export default {
+  data() {
+    return { form: { name: '', email: '' } };
+  },
+  methods: {
+    save() {
+      /* … */
+    },
+  },
+};
+</script>
+
+<template>
+  <form @submit.prevent="save">
+    <input v-model="form.name" />
+  </form>
+</template>
+```
+
+**Svelte 3/4 reactivity** <VersionBadge since="3.0" status="legacy" /> — plain `let` was reactive
+and `$:` made derived values. Svelte 5 still runs this in non-runes components:
+
+```svelte
+<script>
+  let name = '';
+  $: valid = name.length >= 2;
+</script>
+
+<input bind:value={name} />
+<button disabled={!valid} on:click={save}>Save</button>
+```
+
+## Gotchas
+
+- **Angular `name` attribute:** every `ngModel` inside a `<form>` needs a `name`, or Angular throws.
+- **Angular template-driven + signals:** `ngModel` writes to a plain object here. Values updated
+  after an `await` (like `saving`) are signals so the template refreshes without zone.js.
+- **Vue `v-model.trim` / `.number`** change the value you get — handy, but the input shows what
+  was typed.
+- **React `onChange` on every keystroke** re-renders the whole form. Fine for a contact form; for
+  big forms consider uncontrolled inputs or React Hook Form.
+- **React: switching between `value={undefined}` and a string** makes React warn about an input
+  changing from uncontrolled to controlled. Start with `''`.
+- **Svelte: send `$state.snapshot(form)`**, not the proxy, when passing state to code outside Svelte.
+- **None of these validate on their own** except Angular. Add `novalidate` to the `<form>` if you
+  show your own messages, or the browser's bubbles show too.
+
+## Further reading
+
+- [Angular: Template-driven forms](https://angular.dev/guide/forms/template-driven-forms)
+- [Vue: Form input bindings](https://vuejs.org/guide/essentials/forms.html)
+- [React: `<input>` (controlled)](https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable)
+- [Svelte: bind:](https://svelte.dev/docs/svelte/bind)

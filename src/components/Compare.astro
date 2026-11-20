@@ -1,0 +1,287 @@
+---
+/**
+ * Shows the same thing in each framework.
+ *
+ * - One tab per framework, or "side by side" with two frameworks in columns.
+ * - The chosen framework(s) and mode are remembered across pages and every
+ *   Compare on the page follows the same choice.
+ *
+ * Demo mode (default): pass each framework's source with `?raw` in `code`
+ * and its live component in the slot of the same name. When a demo spans
+ * several files, pass an array: `{ react: [{ title: 'Parent.tsx', code }, …] }`.
+ *
+ *   <Compare code={{ angular, vue, react, svelte }} files={{ angular: 'x.component.ts' }}>
+ *     <NgDemo slot="angular" client:load /> …
+ *   </Compare>
+ *
+ * Content mode (`demo={false}`): each slot is plain MDX content (code blocks,
+ * file trees, notes) and no live-demo box is drawn.
+ */
+import { Code } from '@astrojs/starlight/components';
+import { frameworks, type FrameworkId } from '../data/versions';
+
+type Source = string | { title: string; code: string }[];
+
+interface Props {
+  /** Source of each framework's demo, imported with `?raw`. */
+  code?: Partial<Record<FrameworkId, Source>>;
+  /** File names shown above each code block. */
+  files?: Partial<Record<FrameworkId, string>>;
+  /** Draw slots as live demos (true) or as plain content (false). */
+  demo?: boolean;
+}
+
+const { code = {}, files = {}, demo = true } = Astro.props;
+const shown = frameworks.filter((f) => code[f.id] !== undefined || Astro.slots.has(f.id));
+const sources = (id: FrameworkId) => {
+  const src = code[id];
+  if (src === undefined) return [];
+  return typeof src === 'string' ? [{ title: files[id], code: src }] : src;
+};
+---
+
+<fw-compare>
+  <div class="toolbar not-content" role="group" aria-label="Choose framework">
+    <div class="tabs" role="tablist">
+      {shown.map((f) => (
+        <button type="button" role="tab" data-fw={f.id} aria-selected="false">
+          <span class={`dot dot-${f.id}`} aria-hidden="true" />
+          {f.name}
+          <span class="ver">{f.version}</span>
+        </button>
+      ))}
+    </div>
+    <label class="split">
+      <input type="checkbox" data-split />
+      Side by side with
+      <select data-secondary aria-label="Second framework">
+        {shown.map((f) => (
+          <option value={f.id}>{f.name}</option>
+        ))}
+      </select>
+    </label>
+  </div>
+
+  <div class="panels">
+    {shown.map((f) => (
+      <section class="panel" data-fw={f.id} role="tabpanel" aria-label={f.name}>
+        <h4 class="panel-title not-content">
+          <span class={`dot dot-${f.id}`} aria-hidden="true" />
+          {f.name} {f.version}
+        </h4>
+        {sources(f.id).map((s) => (
+          <Code code={s.code.trim()} lang={f.lang} title={s.title} />
+        ))}
+        {Astro.slots.has(f.id) &&
+          (demo ? (
+            <div class="demo" data-framework={f.id}>
+              <span class="demo-label">Live result</span>
+              <Fragment set:html={Astro.slots.render(f.id)} />
+            </div>
+          ) : (
+            <div class="content">
+              <Fragment set:html={Astro.slots.render(f.id)} />
+            </div>
+          ))}
+      </section>
+    ))}
+  </div>
+</fw-compare>
+
+<script>
+  const KEY = 'fu:compare';
+  type Pref = { primary: string; secondary: string; split: boolean };
+
+  const read = (): Pref => {
+    try {
+      return {
+        primary: 'react',
+        secondary: 'angular',
+        split: false,
+        ...JSON.parse(localStorage.getItem(KEY) ?? '{}'),
+      };
+    } catch {
+      return { primary: 'react', secondary: 'angular', split: false };
+    }
+  };
+  const write = (p: Pref) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+    } catch {
+      /* private mode: choice just won't be remembered */
+    }
+    document.dispatchEvent(new CustomEvent('fu:compare', { detail: p }));
+  };
+
+  class FwCompare extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+      const split = this.querySelector<HTMLInputElement>('[data-split]')!;
+      const secondary = this.querySelector<HTMLSelectElement>('[data-secondary]')!;
+
+      tabs.forEach((t) =>
+        t.addEventListener('click', () => {
+          const p = read();
+          const primary = t.dataset.fw!;
+          // Picking the framework already on the right swaps the two columns.
+          write({ ...p, primary, secondary: primary === p.secondary ? p.primary : p.secondary });
+        }),
+      );
+      split.addEventListener('change', () => write({ ...read(), split: split.checked }));
+      secondary.addEventListener('change', () => write({ ...read(), secondary: secondary.value }));
+
+      document.addEventListener('fu:compare', (e) => this.apply((e as CustomEvent<Pref>).detail));
+      this.apply(read());
+    }
+
+    apply(p: Pref) {
+      const ids = [...this.querySelectorAll<HTMLElement>('.panel')].map((el) => el.dataset.fw!);
+      const primary = ids.includes(p.primary) ? p.primary : ids[0];
+      let second =
+        ids.includes(p.secondary) && p.secondary !== primary
+          ? p.secondary
+          : ids.find((id) => id !== primary);
+      const split = p.split && ids.length > 1;
+
+      this.toggleAttribute('data-split', split);
+      this.querySelector<HTMLInputElement>('[data-split]')!.checked = split;
+      const select = this.querySelector<HTMLSelectElement>('[data-secondary]')!;
+      [...select.options].forEach((o) => (o.disabled = o.value === primary));
+      if (second) select.value = second;
+
+      this.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((t) =>
+        t.setAttribute('aria-selected', String(t.dataset.fw === primary)),
+      );
+      this.querySelectorAll<HTMLElement>('.panel').forEach((el) => {
+        const fw = el.dataset.fw;
+        el.hidden = !(fw === primary || (split && fw === second));
+        el.style.order = fw === primary ? '0' : '1';
+      });
+    }
+  }
+  customElements.define('fw-compare', FwCompare);
+</script>
+
+<style>
+  fw-compare {
+    display: block;
+    margin-block: 1.5rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.8rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+  .tabs button[aria-selected='true'] {
+    color: var(--sl-color-white);
+    border-bottom-color: var(--sl-color-accent);
+    font-weight: 600;
+  }
+  .ver {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .split {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.4rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .split select {
+    font: inherit;
+    padding: 0.1rem 0.25rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.25rem;
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    flex: none;
+  }
+  .dot-angular {
+    background: #dd0031;
+  }
+  .dot-vue {
+    background: #42b883;
+  }
+  .dot-react {
+    background: #58c4dc;
+  }
+  .dot-svelte {
+    background: #ff3e00;
+  }
+
+  .panels {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  fw-compare[data-split] .panels {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .panel {
+    min-width: 0;
+  }
+  .panel > :global(*) {
+    margin-top: 0;
+  }
+  .panel > :global(* + *) {
+    margin-top: 1rem;
+  }
+  .panel-title {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    font-size: var(--sl-text-sm);
+  }
+  fw-compare[data-split] .panel-title {
+    display: flex;
+  }
+  .content > :global(* + *) {
+    margin-top: 1rem;
+  }
+
+  .demo {
+    position: relative;
+    padding: 1.5rem 1rem 1rem;
+    border: 1px dashed var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  .demo-label {
+    position: absolute;
+    top: -0.65rem;
+    left: 0.75rem;
+    padding: 0 0.4rem;
+    background: var(--sl-color-bg);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

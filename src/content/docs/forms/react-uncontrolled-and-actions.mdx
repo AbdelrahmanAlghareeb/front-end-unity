@@ -1,0 +1,84 @@
+---
+title: 'React: uncontrolled inputs & actions'
+description: React forms that read values from the DOM — classic uncontrolled inputs and React 19 form actions.
+sidebar:
+  order: 4
+---
+
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { UncontrolledForm } from '../../../demos/forms/react/UncontrolledForm';
+import { ActionsForm } from '../../../demos/forms/react/ActionsForm';
+
+import uncontrolled from '../../../demos/forms/react/UncontrolledForm.tsx?raw';
+import actions from '../../../demos/forms/react/ActionsForm.tsx?raw';
+
+**One line:** let the browser keep the input values and read them all at once with `FormData`
+when the form is submitted.
+
+| API                                              | Version                       |
+| ------------------------------------------------ | ----------------------------- |
+| Uncontrolled inputs (`defaultValue`, `FormData`) | <VersionBadge since="0.x" />  |
+| `<form action={fn}>`                             | <VersionBadge since="19.0" /> |
+| `useActionState`                                 | <VersionBadge since="19.0" /> |
+| `useFormStatus`                                  | <VersionBadge since="19.0" /> |
+| `useOptimistic`                                  | <VersionBadge since="19.0" /> |
+
+## Mental model
+
+- **Uncontrolled:** no state per field and no re-render per keystroke. `onSubmit` reads
+  `new FormData(form)`.
+- **Actions** (React 19): pass a function to `<form action>`. React calls it with the `FormData`,
+  runs it in a transition (so the UI stays responsive), **resets the form** afterwards, and gives
+  you hooks for the rest:
+  - `useActionState` — keeps what the action returned (errors, values) and an `isPending` flag.
+  - `useFormStatus` — any component inside the form can read `pending`.
+  - `useOptimistic` — show the result immediately, roll back automatically if it fails.
+
+<Tabs>
+<TabItem label="Form actions (React 19)">
+
+<Code code={actions.trim()} lang="tsx" title="ActionsForm.tsx" />
+
+<div class="demo not-content">
+  <ActionsForm client:only="react" />
+</div>
+
+</TabItem>
+<TabItem label="Uncontrolled + onSubmit">
+
+<Code code={uncontrolled.trim()} lang="tsx" title="UncontrolledForm.tsx" />
+
+<div class="demo not-content">
+  <UncontrolledForm client:only="react" />
+</div>
+
+</TabItem>
+</Tabs>
+
+## The same idea elsewhere
+
+Any framework can read a native form with `FormData`; it is just less common outside React.
+
+- **SvelteKit form actions** <VersionBadge since="Kit 1.0" /> are the closest match: the form posts
+  to `actions` in `+page.server.ts`, works without JavaScript, and `use:enhance` upgrades it. Phase 2.
+- **Vue / Angular:** `@submit.prevent="save"` / `(submit)` and `new FormData(event.target)` work,
+  but most code uses `v-model` or Angular forms instead.
+
+## Gotchas
+
+- **React resets the form after an action.** To keep what the user typed when validation fails,
+  return the values from the action and use them as `defaultValue` (as the demo does).
+- **`useFormStatus` only works in a component _inside_ the `<form>`**, not in the component that
+  renders the form.
+- **`FormData` values are strings.** Checkboxes give `'on'` or nothing; numbers need converting.
+- **`useActionState` was `useFormState`** in React canary releases and some 18.3 tutorials.
+- **No `onChange` validation** with plain uncontrolled inputs — errors appear on submit only.
+
+## Further reading
+
+- [React: `<form>`](https://react.dev/reference/react-dom/components/form)
+- [React: `useActionState`](https://react.dev/reference/react/useActionState)
+- [React: `useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus)
+- [React: `useOptimistic`](https://react.dev/reference/react/useOptimistic)

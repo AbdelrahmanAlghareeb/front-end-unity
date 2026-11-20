@@ -1,0 +1,83 @@
+---
+title: Forms overview
+description: Every way to build a form in Angular, Vue, React and Svelte, with the version each one arrived in.
+sidebar:
+  order: 1
+---
+
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+**One line:** a form keeps input values somewhere, checks them, and submits them. The frameworks
+differ in **where the values live** — in your state, in a form model, or in the DOM.
+
+Every forms page builds the **same Contact form**: name (required, 2+ characters), email
+(required, valid, not already used), optional phone, role and a favourite checkbox. Saving goes
+to a fake API; try `ada@example.com` to get a server-side "email already used" error.
+
+## Three families
+
+| Family                    | Values live in                                                  | Examples                                                                 |
+| ------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Two-way bound**         | Your component state, synced on every keystroke                 | Angular template-driven, Vue `v-model`, React controlled, Svelte `bind:` |
+| **Model-driven**          | A form object with values, validity and touched state per field | Angular reactive forms, Angular signal forms, form libraries             |
+| **Native / uncontrolled** | The DOM, read with `FormData` on submit                         | React uncontrolled inputs, React form actions, SvelteKit form actions    |
+
+## Angular
+
+| Approach                  | Key APIs                                                             | Version                                            | Page                                                                               |
+| ------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Template-driven           | `FormsModule`, `[(ngModel)]`, `#f="ngForm"`                          | <VersionBadge since="2.0" />                       | [Two-way binding](/forms/two-way-binding/)                                         |
+| Reactive (untyped)        | `FormGroup`, `FormControl` with `any` values                         | <VersionBadge since="2.0" status="legacy" />       | [Angular model-driven](/forms/angular-model-driven/#legacy-untyped-reactive-forms) |
+| Reactive (strictly typed) | `NonNullableFormBuilder`, `Validators`                               | <VersionBadge since="14.0" />                      | [Angular model-driven](/forms/angular-model-driven/)                               |
+| Signal forms              | `form()`, `[formField]`, `required()`, `validateAsync()`, `submit()` | <VersionBadge since="22.0" /> (experimental in 21) | [Angular model-driven](/forms/angular-model-driven/)                               |
+| Custom control (signals)  | `model()`, `FormValueControl`                                        | <VersionBadge since="22.0" />                      | [Custom controls](/forms/custom-controls/)                                         |
+| Custom control (classic)  | `ControlValueAccessor`                                               | <VersionBadge since="2.0" />                       | [Custom controls](/forms/custom-controls/#older-ways)                              |
+
+## Vue
+
+| Approach                              | Key APIs                               | Version                                      | Page                                                  |
+| ------------------------------------- | -------------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
+| `v-model` on native inputs            | `v-model`, `.trim`, `.number`, `.lazy` | <VersionBadge since="2.0" />                 | [Two-way binding](/forms/two-way-binding/)            |
+| Options API forms                     | `data()` + `v-model` + `methods`       | <VersionBadge since="2.0" status="legacy" /> | [Two-way binding](/forms/two-way-binding/#older-ways) |
+| Component `v-model` (prop + emit)     | `modelValue` + `update:modelValue`     | <VersionBadge since="3.0" />                 | [Custom controls](/forms/custom-controls/#older-ways) |
+| `defineModel()`                       | `const value = defineModel()`          | <VersionBadge since="3.4" />                 | [Custom controls](/forms/custom-controls/)            |
+| VeeValidate · FormKit · TanStack Form | Libraries                              | —                                            | Coming in Phase 2                                     |
+
+## React
+
+| Approach                                 | Key APIs                                        | Version                               | Page                                                             |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Controlled inputs                        | `value` + `onChange` + `useState`               | <VersionBadge since="16.8" /> (hooks) | [Two-way binding](/forms/two-way-binding/)                       |
+| Uncontrolled inputs                      | `defaultValue`, `new FormData(form)`            | <VersionBadge since="0.x" />          | [Uncontrolled & actions](/forms/react-uncontrolled-and-actions/) |
+| Form actions                             | `<form action={fn}>`                            | <VersionBadge since="19.0" />         | [Uncontrolled & actions](/forms/react-uncontrolled-and-actions/) |
+| Action state                             | `useActionState` (was `useFormState` in canary) | <VersionBadge since="19.0" />         | [Uncontrolled & actions](/forms/react-uncontrolled-and-actions/) |
+| Submit status                            | `useFormStatus` (`react-dom`)                   | <VersionBadge since="19.0" />         | [Uncontrolled & actions](/forms/react-uncontrolled-and-actions/) |
+| Optimistic UI                            | `useOptimistic`                                 | <VersionBadge since="19.0" />         | [Uncontrolled & actions](/forms/react-uncontrolled-and-actions/) |
+| Custom control                           | `value` + `onChange` props                      | <VersionBadge since="16.8" />         | [Custom controls](/forms/custom-controls/)                       |
+| React Hook Form · TanStack Form · Formik | Libraries                                       | —                                     | Coming in Phase 2                                                |
+
+## Svelte
+
+| Approach                           | Key APIs                                       | Version                                                 | Page                                                  |
+| ---------------------------------- | ---------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| `bind:` with plain `let`           | `let name = ''` + `bind:value`                 | <VersionBadge since="3.0" status="legacy" />            | [Two-way binding](/forms/two-way-binding/#older-ways) |
+| Runes + `bind:`                    | `$state({...})` + `bind:value`, `bind:checked` | <VersionBadge since="5.0" />                            | [Two-way binding](/forms/two-way-binding/)            |
+| Function bindings                  | `bind:value={get, set}`                        | <VersionBadge since="5.9" />                            | [Two-way binding](/forms/two-way-binding/)            |
+| Custom control                     | `$bindable()`                                  | <VersionBadge since="5.0" />                            | [Custom controls](/forms/custom-controls/)            |
+| SvelteKit form actions             | `actions` in `+page.server.ts`, `use:enhance`  | <VersionBadge since="Kit 1.0" />                        | Coming in Phase 2                                     |
+| SvelteKit remote functions         | `form()` in `.remote.ts`                       | <VersionBadge since="Kit 2.27" status="experimental" /> | Coming in Phase 2                                     |
+| Superforms · Felte · TanStack Form | Libraries                                      | —                                                       | Coming in Phase 2                                     |
+
+## Mapping
+
+<MappingTable topic="forms" />
+
+## Which one should I use?
+
+- **Angular:** new code → **signal forms**. Existing code → typed **reactive forms**.
+  Template-driven forms are fine for small forms.
+- **Vue:** `v-model` for most forms; a library (VeeValidate, FormKit) once validation grows.
+- **React:** **form actions** + `useActionState` for submit logic; controlled inputs when the UI must
+  react to every keystroke; React Hook Form for large forms.
+- **Svelte:** runes + `bind:` in components; **SvelteKit form actions** when a server is involved.

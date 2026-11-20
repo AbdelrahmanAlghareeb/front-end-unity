@@ -1,0 +1,108 @@
+---
+title: Lifecycle hooks
+description: When code runs during a component's life in Angular, Vue, React and Svelte.
+sidebar:
+  order: 1
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { LifecycleDemo as NgDemo } from '../../../demos/lifecycle/angular/lifecycle-demo';
+import VueDemo from '../../../demos/lifecycle/vue/LifecycleDemo.vue';
+import { LifecycleDemo as ReactDemo } from '../../../demos/lifecycle/react/LifecycleDemo';
+import SvelteDemo from '../../../demos/lifecycle/svelte/LifecycleDemo.svelte';
+
+import ngChild from '../../../demos/lifecycle/angular/lifecycle-child.ts?raw';
+import ngParent from '../../../demos/lifecycle/angular/lifecycle-demo.ts?raw';
+import ngLog from '../../../demos/lifecycle/angular/lifecycle-log.ts?raw';
+import vueChild from '../../../demos/lifecycle/vue/LifecycleChild.vue?raw';
+import vueParent from '../../../demos/lifecycle/vue/LifecycleDemo.vue?raw';
+import reactChild from '../../../demos/lifecycle/react/LifecycleChild.tsx?raw';
+import reactParent from '../../../demos/lifecycle/react/LifecycleDemo.tsx?raw';
+import svelteChild from '../../../demos/lifecycle/svelte/LifecycleChild.svelte?raw';
+import svelteParent from '../../../demos/lifecycle/svelte/LifecycleDemo.svelte?raw';
+
+**One line:** a component is created, shown, updated and destroyed. Lifecycle hooks let you run
+code at those moments — to start a timer, measure the DOM, or clean up.
+
+## Mental model
+
+- **Angular** has the most named hooks: class methods (`ngOnInit`, `ngOnChanges`, `ngOnDestroy`)
+  plus newer functions (`afterNextRender`, `effect`, `DestroyRef`) that work well with signals.
+- **Vue** has a function per moment (`onMounted`, `onUpdated`, `onUnmounted`…), called during setup.
+- **React** has no lifecycle methods in function components. You **synchronise with effects**:
+  `useEffect` runs after render, and its cleanup runs before the next run and on unmount. The
+  dependency array decides when it re-runs.
+- **Svelte** has `onMount` / `onDestroy`, but most work goes in `$effect`, which re-runs when the
+  state it reads changes — closer to React's effects, without the dependency array.
+
+## See the order
+
+Use the buttons: **Change input** updates the child's `count`, **Unmount / Mount** removes and
+re-creates it. Each framework writes its hooks to the log as they run. The demos render only in
+the browser, so you see the client-side order.
+
+<Compare
+  code={{
+    angular: [
+      { title: 'lifecycle-child.ts', code: ngChild },
+      { title: 'lifecycle-demo.ts (parent)', code: ngParent },
+      { title: 'lifecycle-log.ts', code: ngLog },
+    ],
+    vue: [
+      { title: 'LifecycleChild.vue', code: vueChild },
+      { title: 'LifecycleDemo.vue (parent)', code: vueParent },
+    ],
+    react: [
+      { title: 'LifecycleChild.tsx', code: reactChild },
+      { title: 'LifecycleDemo.tsx (parent)', code: reactParent },
+    ],
+    svelte: [
+      { title: 'LifecycleChild.svelte', code: svelteChild },
+      { title: 'LifecycleDemo.svelte (parent)', code: svelteParent },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:only="@analogjs/astro-angular" />
+  <VueDemo slot="vue" client:only="vue" />
+  <ReactDemo slot="react" client:only="react" />
+  <SvelteDemo slot="svelte" client:only="svelte" />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="lifecycle" />
+
+## Version notes
+
+- Angular `afterNextRender` / `afterEveryRender` <VersionBadge since="20.0" /> (introduced as
+  `afterRender` in 16.2; renamed in 20).
+- Angular `effect()` <VersionBadge since="20.0" /> stable (developer preview from 16).
+- Angular `DestroyRef` <VersionBadge since="16.0" />
+- Svelte `$effect` / `$effect.pre` <VersionBadge since="5.0" />; `afterUpdate` / `beforeUpdate`
+  <VersionBadge since="3.0" status="legacy" /> are deprecated in runes mode.
+- Svelte `<svelte:boundary>` <VersionBadge since="5.3" />
+
+## Gotchas
+
+- **React effects are not "lifecycle methods".** Think "keep this in sync with `count`", not "run
+  on mount". In development, StrictMode mounts, unmounts and mounts again to check your cleanup.
+- **Missing dependencies in React** make effects use stale values. Use the `react-hooks` ESLint rule.
+- **Angular `constructor` vs `ngOnInit`:** inputs are not set in the constructor.
+- **Vue: register hooks synchronously in setup.** A hook called after an `await` is not attached.
+- **Svelte: don't write a parent's state from inside a child's effect** during an update. In this
+  demo, `$effect.pre` messages were silently lost until the parent deferred the write with
+  `queueMicrotask`. Effects should update the DOM or outside systems, not other components' state.
+- **Svelte: `$effect` doesn't run on the server**, and neither does `onMount`. Use them for
+  browser-only code.
+- **Don't fetch data in an effect if you can avoid it** — routers and data libraries (or
+  `httpResource`, SvelteKit `load`) handle races and caching for you. See the HTTP page.
+
+## Further reading
+
+- [Angular: Component lifecycle](https://angular.dev/guide/components/lifecycle)
+- [Vue: Lifecycle hooks](https://vuejs.org/guide/essentials/lifecycle.html)
+- [React: Lifecycle of reactive effects](https://react.dev/learn/lifecycle-of-reactive-effects)
+- [Svelte: Lifecycle hooks](https://svelte.dev/docs/svelte/lifecycle-hooks)

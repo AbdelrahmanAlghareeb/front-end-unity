@@ -1,0 +1,83 @@
+---
+title: Data binding
+description: Text, property, attribute, class, style, event and two-way binding in Angular, Vue, React and Svelte.
+sidebar:
+  order: 1
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ContactSearch as NgSearch } from '../../../demos/binding/angular/contact-search';
+import VueSearch from '../../../demos/binding/vue/ContactSearch.vue';
+import { ContactSearch as ReactSearch } from '../../../demos/binding/react/ContactSearch';
+import SvelteSearch from '../../../demos/binding/svelte/ContactSearch.svelte';
+
+import angular from '../../../demos/binding/angular/contact-search.ts?raw';
+import vue from '../../../demos/binding/vue/ContactSearch.vue?raw';
+import react from '../../../demos/binding/react/ContactSearch.tsx?raw';
+import svelte from '../../../demos/binding/svelte/ContactSearch.svelte?raw';
+
+**One line:** binding connects your data to the page. Data flows **into** the DOM (text,
+properties, attributes, classes, styles), events flow **out**, and two-way binding does both.
+
+## Mental model
+
+- **Angular** marks the direction with brackets: `[in]`, `(out)` and `[(both)]` ("banana in a box").
+- **Vue** uses directives: `:prop` (short for `v-bind:`), `@event` (short for `v-on:`) and `v-model`.
+- **React** has only one direction. Everything is a JSX attribute with a `{value}`; "two-way" means
+  passing `value` **and** an `onChange` that updates state — a _controlled_ input.
+- **Svelte** looks like plain HTML with `{value}`, plus `bind:` for two-way and shorthands like
+  `class:name` and `style:prop`.
+
+## The search box
+
+Every kind of binding in one small feature: type to filter the contacts list.
+
+<Compare
+  code={{ angular, vue, react, svelte }}
+  files={{
+    angular: 'contact-search.ts',
+    vue: 'ContactSearch.vue',
+    react: 'ContactSearch.tsx',
+    svelte: 'ContactSearch.svelte',
+  }}
+>
+  <NgSearch slot="angular" client:load />
+  <VueSearch slot="vue" client:load />
+  <ReactSearch slot="react" client:load />
+  <SvelteSearch slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="binding" />
+
+## Version notes
+
+- Angular two-way binding to a **signal** (`[(ngModel)]="query"`) <VersionBadge since="17.2" />
+- Angular `@for` / `@if` / `@empty` control flow <VersionBadge since="17.0" />
+- Svelte `class={{ favourite: fav }}` object syntax <VersionBadge since="5.16" /> — before that, use `class:favourite`.
+- Svelte event attributes `onclick={…}` <VersionBadge since="5.0" /> replace `on:click` <VersionBadge since="3.0" status="legacy" />.
+
+## Gotchas
+
+- **Property vs attribute.** `[value]` / `:value` / `value={}` set the DOM **property**. For
+  attributes with no property (`aria-*`, `data-*`, `colspan`) Angular needs `[attr.x]`; Vue,
+  React and Svelte work it out for you.
+- **React: `className`, not `class`** and `onChange` fires on every keystroke (like the native
+  `input` event, not the native `change` event).
+- **React: an input with `value` and no `onChange` is read-only.** Use `defaultValue` for an
+  uncontrolled input instead.
+- **Vue: `@click="count++"` is fine in templates**, but `@click="save"` and `@click="save()"` behave
+  differently: the first passes the event, the second doesn't.
+- **Angular: calling functions in templates** (`{{ total() }}`) is cheap with signals, but a plain
+  method runs on every change detection pass — prefer `computed()`.
+
+## Further reading
+
+- [Angular: Binding dynamic text, properties and attributes](https://angular.dev/guide/templates/binding)
+- [Vue: Template syntax](https://vuejs.org/guide/essentials/template-syntax.html)
+- [React: Responding to events](https://react.dev/learn/responding-to-events)
+- [Svelte: bind:](https://svelte.dev/docs/svelte/bind)

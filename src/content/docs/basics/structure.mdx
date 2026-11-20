@@ -1,0 +1,205 @@
+---
+title: Project structure & tooling
+description: How a new Angular, Vue, React and Svelte project is created and laid out.
+sidebar:
+  order: 1
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+
+**One line:** every framework gives you a command that creates a project with a build tool,
+an entry file that starts the app, and a root component that everything else hangs from.
+
+## Mental model
+
+- **Angular** is a full platform: one CLI (`ng`) creates, serves, builds, tests and generates code.
+  The app is configured in `app.config.ts` with _providers_.
+- **Vue** and **React** are libraries on top of **Vite**. The starter gives you a small app;
+  you add a router, state management and so on yourself (`create-vue` offers them as options).
+- **Svelte** is a compiler. New projects use **SvelteKit**, which adds file-based routing,
+  server code and builds on Vite.
+
+## Create and run
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```bash
+npm install -g @angular/cli
+ng new contacts      # asks about CSS and SSR
+cd contacts
+ng serve             # http://localhost:4200
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```bash
+npm create vue@latest   # asks about TS, router, Pinia, tests
+cd contacts
+npm install
+npm run dev             # http://localhost:5173
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```bash
+npm create vite@latest contacts -- --template react-ts
+cd contacts
+npm install
+npm run dev             # http://localhost:5173
+```
+
+The React docs also suggest starting with a framework (Next.js, React Router) for full apps.
+
+</Fragment>
+<Fragment slot="svelte">
+
+```bash
+npx sv create contacts   # asks about TS and add-ons
+cd contacts
+npm install
+npm run dev              # http://localhost:5173
+```
+
+</Fragment>
+</Compare>
+
+## Folder layout
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+<FileTree>
+  - angular.json the CLI's project config - package.json - tsconfig.json - public/ static files -
+  src/ - index.html - main.ts **starts the app** - styles.css global styles - app/ - app.ts **root
+  component** - app.html - app.css - app.config.ts app-wide providers - app.routes.ts
+</FileTree>
+
+</Fragment>
+<Fragment slot="vue">
+
+<FileTree>
+  - index.html - vite.config.ts - package.json - public/ - src/ - main.ts **starts the app** -
+  App.vue **root component** - components/ - views/ pages used by the router - router/ - index.ts -
+  stores/ Pinia stores - assets/
+</FileTree>
+
+</Fragment>
+<Fragment slot="react">
+
+<FileTree>
+  - index.html - vite.config.ts - package.json - eslint.config.js - public/ - src/ - main.tsx
+  **starts the app** - App.tsx **root component** - App.css - index.css - assets/
+</FileTree>
+
+</Fragment>
+<Fragment slot="svelte">
+
+<FileTree>
+  - svelte.config.js - vite.config.ts - package.json - static/ static files - src/ - app.html page
+  shell - app.d.ts - lib/ shared code, imported as `$lib` - routes/ - +layout.svelte **root layout**
+  - +page.svelte **the `/` page**
+</FileTree>
+
+</Fragment>
+</Compare>
+
+## The entry point
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="src/main.ts"
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
+
+bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+```
+
+```ts title="src/app/app.config.ts"
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter(routes)],
+};
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```ts title="src/main.ts"
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import App from './App.vue';
+import router from './router';
+
+const app = createApp(App);
+app.use(createPinia());
+app.use(router);
+app.mount('#app');
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx title="src/main.tsx"
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+SvelteKit has no `main.ts`: it starts the app itself and renders the route that matches the URL,
+wrapped in `+layout.svelte`.
+
+```svelte title="src/routes/+layout.svelte"
+<script lang="ts">
+  let { children } = $props();
+</script>
+
+<nav><a href="/">Contacts</a></nav>
+{@render children()}
+```
+
+Without SvelteKit (plain Vite), the entry looks like Vue's:
+`mount(App, { target: document.getElementById('app')! })`.
+
+</Fragment>
+</Compare>
+
+## Mapping
+
+<MappingTable topic="structure" />
+
+## Gotchas
+
+- **Angular file names:** since v20 the CLI and style guide drop the `.component` suffix —
+  `app.ts` and class `App`, not `app.component.ts` and `AppComponent`. Older tutorials use the suffix.
+- **React StrictMode** runs components and effects twice in development on purpose. Logs appear
+  twice; production runs them once.
+- **SvelteKit routing is the folder structure.** `src/routes/contacts/[id]/+page.svelte` is the
+  `/contacts/:id` page. There is no route config file.
+- **`index.html` location:** Vite projects keep it at the root; Angular keeps it in `src/`.
+
+## Further reading
+
+- [Angular: Installation](https://angular.dev/installation)
+- [Vue: Quick start](https://vuejs.org/guide/quick-start.html)
+- [React: Build a React app from scratch](https://react.dev/learn/build-a-react-app-from-scratch)
+- [Svelte: Getting started](https://svelte.dev/docs/svelte/getting-started)

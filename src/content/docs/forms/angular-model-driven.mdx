@@ -1,0 +1,97 @@
+---
+title: 'Angular: reactive & signal forms'
+description: The Contact form with Angular's typed reactive forms and the signal forms API.
+sidebar:
+  order: 3
+---
+
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ContactFormReactive } from '../../../demos/forms/angular/contact-form-reactive';
+import { ContactFormSignal } from '../../../demos/forms/angular/contact-form-signal';
+
+import reactive from '../../../demos/forms/angular/contact-form-reactive.ts?raw';
+import signalForm from '../../../demos/forms/angular/contact-form-signal.ts?raw';
+
+**One line:** the form is an object in your class — values, rules, validity and touched state for
+every field — and the template just connects inputs to it.
+
+Only Angular ships model-driven forms in the framework. In Vue, React and Svelte you get the same
+idea from a library (VeeValidate, React Hook Form, TanStack Form, Superforms) — those pages come
+in Phase 2.
+
+| API                                     | Version                                            |
+| --------------------------------------- | -------------------------------------------------- |
+| Reactive forms, strictly typed          | <VersionBadge since="14.0" />                      |
+| Signal forms (`@angular/forms/signals`) | <VersionBadge since="22.0" /> — experimental in 21 |
+
+## Reactive vs signal forms
+
+|                 | Reactive forms                                    | Signal forms                                                                  |
+| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Source of truth | `FormGroup` / `FormControl` objects               | **Your** signal (`signal({...})`)                                             |
+| Rules           | `Validators.required` in the control config       | `required(p.name)` in a schema function                                       |
+| Bind an input   | `formControlName="name"`                          | `[formField]="f.name"`                                                        |
+| Read state      | `control.valid`, `valueChanges` (RxJS)            | `f.name().valid()` (signals)                                                  |
+| Async rules     | `AsyncValidatorFn` returning a Promise/Observable | `validateAsync` with a `resource`                                             |
+| Submit          | `(ngSubmit)` + your own flags                     | `submit(form, action)` tracks `submitting()` and maps server errors to fields |
+
+<Tabs>
+<TabItem label="Signal forms">
+
+<Code code={signalForm.trim()} lang="ts" title="contact-form-signal.ts" />
+
+<div class="demo not-content">
+  <ContactFormSignal client:only="@analogjs/astro-angular" />
+</div>
+
+</TabItem>
+<TabItem label="Reactive forms (typed)">
+
+<Code code={reactive.trim()} lang="ts" title="contact-form-reactive.ts" />
+
+<div class="demo not-content">
+  <ContactFormReactive client:only="@analogjs/astro-angular" />
+</div>
+
+</TabItem>
+</Tabs>
+
+Here the email is checked against the server as you type (signal forms, debounced) or when you
+leave the field (reactive forms, `updateOn: 'blur'`). Try `ada@example.com`.
+
+## Legacy: untyped reactive forms
+
+Before Angular 14 every value was `any`. `ng update` turned existing forms into `Untyped*` classes,
+which you will still see:
+
+```ts
+import { UntypedFormBuilder, Validators } from '@angular/forms';
+
+form = this.fb.group({
+  name: ['', Validators.required],
+});
+
+// value is `any` — typos compile fine
+this.form.value.nmae;
+```
+
+<VersionBadge since="2.0" status="legacy" /> Replace with `NonNullableFormBuilder` or signal forms.
+
+## Gotchas
+
+- **`FormBuilder` vs `NonNullableFormBuilder`:** with the plain builder, `reset()` sets values to
+  `null`, so every type is `string | null`. The non-nullable builder resets to the initial value.
+- **`form.value` skips disabled controls**; `getRawValue()` includes them.
+- **Async validators run only when the sync ones pass** — in both APIs.
+- **Without zone.js** (the default since v21), reactive forms' async status changes don't refresh
+  the view by themselves; the demos keep anything set after an `await` in signals.
+- **Signal forms: the model is the truth.** `this.model.set(...)` updates the inputs; there is no
+  `setValue` / `patchValue`.
+
+## Further reading
+
+- [Angular: Reactive forms](https://angular.dev/guide/forms/reactive-forms)
+- [Angular: Typed forms](https://angular.dev/guide/forms/typed-forms)
+- [Angular: Signal forms](https://angular.dev/guide/forms/signals/overview)

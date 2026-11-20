@@ -1,0 +1,59 @@
+---
+/**
+ * Term-by-term mapping between the frameworks for one topic.
+ * Rows live in src/data/mappings.ts so the cheat sheet can reuse them.
+ * Text inside `backticks` is shown as code.
+ */
+import { frameworks } from '../data/versions';
+import { mappings } from '../data/mappings';
+
+interface Props {
+  topic: keyof typeof mappings;
+}
+
+const rows = mappings[Astro.props.topic];
+
+const cell = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<div class="mapping">
+  <table>
+    <thead>
+      <tr>
+        <th>Concept</th>
+        {frameworks.map((f) => (
+          <th>{f.name}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.concept}</th>
+          {frameworks.map((f) => (
+            <td set:html={cell(row[f.id])} />
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .mapping {
+    overflow-x: auto;
+  }
+  table {
+    display: table;
+    width: 100%;
+    font-size: var(--sl-text-sm);
+  }
+  tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+</style>

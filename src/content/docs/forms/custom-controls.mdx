@@ -1,0 +1,127 @@
+---
+title: Custom form controls
+description: Build a star-rating control that works with two-way binding in Angular, Vue, React and Svelte.
+sidebar:
+  order: 5
+---
+
+import Compare from '../../../components/Compare.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { RatingDemo as NgDemo } from '../../../demos/forms/angular/rating-demo';
+import VueDemo from '../../../demos/forms/vue/RatingDemo.vue';
+import { RatingDemo as ReactDemo } from '../../../demos/forms/react/RatingDemo';
+import SvelteDemo from '../../../demos/forms/svelte/RatingDemo.svelte';
+
+import ngRating from '../../../demos/forms/angular/star-rating.ts?raw';
+import ngParent from '../../../demos/forms/angular/rating-demo.ts?raw';
+import vueRating from '../../../demos/forms/vue/StarRating.vue?raw';
+import vueParent from '../../../demos/forms/vue/RatingDemo.vue?raw';
+import reactRating from '../../../demos/forms/react/StarRating.tsx?raw';
+import reactParent from '../../../demos/forms/react/RatingDemo.tsx?raw';
+import svelteRating from '../../../demos/forms/svelte/StarRating.svelte?raw';
+import svelteParent from '../../../demos/forms/svelte/RatingDemo.svelte?raw';
+
+**One line:** a custom control is a component the parent can bind to exactly like an `<input>`.
+
+| Framework | API                            | Version                                                       |
+| --------- | ------------------------------ | ------------------------------------------------------------- |
+| Angular   | `model()` + `FormValueControl` | <VersionBadge since="17.2" /> · <VersionBadge since="22.0" /> |
+| Vue       | `defineModel()`                | <VersionBadge since="3.4" />                                  |
+| React     | `value` + `onChange` props     | <VersionBadge since="16.8" />                                 |
+| Svelte    | `$bindable()`                  | <VersionBadge since="5.0" />                                  |
+
+<Compare
+  code={{
+    angular: [
+      { title: 'star-rating.ts', code: ngRating },
+      { title: 'rating-demo.ts (parent)', code: ngParent },
+    ],
+    vue: [
+      { title: 'StarRating.vue', code: vueRating },
+      { title: 'RatingDemo.vue (parent)', code: vueParent },
+    ],
+    react: [
+      { title: 'StarRating.tsx', code: reactRating },
+      { title: 'RatingDemo.tsx (parent)', code: reactParent },
+    ],
+    svelte: [
+      { title: 'StarRating.svelte', code: svelteRating },
+      { title: 'RatingDemo.svelte (parent)', code: svelteParent },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Older ways
+
+**Angular `ControlValueAccessor`** <VersionBadge since="2.0" /> — needed for a control to work
+with reactive and template-driven forms (`formControlName`, `ngModel`):
+
+```ts
+@Component({
+  selector: 'app-star-rating',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: StarRating, multi: true }],
+  template: `…`,
+})
+export class StarRating implements ControlValueAccessor {
+  value = 0;
+  private onChange = (v: number) => {};
+  private onTouched = () => {};
+
+  writeValue(v: number) {
+    this.value = v;
+  }
+  registerOnChange(fn: (v: number) => void) {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void) {
+    this.onTouched = fn;
+  }
+
+  select(n: number) {
+    this.value = n;
+    this.onChange(n);
+    this.onTouched();
+  }
+}
+```
+
+**Vue before 3.4** <VersionBadge since="3.0" /> — `v-model` on a component is a `modelValue`
+prop plus an `update:modelValue` event; `defineModel()` writes this for you:
+
+```vue
+<script setup lang="ts">
+defineProps<{ modelValue: number }>();
+const emit = defineEmits<{ 'update:modelValue': [value: number] }>();
+</script>
+
+<template>
+  <button @click="emit('update:modelValue', 3)">★★★</button>
+</template>
+```
+
+## Gotchas
+
+- **Angular `model()` is not enough for reactive forms.** `[(value)]` and signal forms'
+  `[formField]` work with it; `formControlName` and `ngModel` still need a `ControlValueAccessor`.
+- **Vue: `defineModel()` with a default** creates a local value when the parent passes nothing —
+  the parent won't see changes unless it uses `v-model`.
+- **React has no two-way binding.** The control never owns the value; the parent passes it in.
+  If you need both modes, accept `value` _or_ `defaultValue`, like native inputs.
+- **Svelte: only props marked `$bindable()`** can be used with `bind:`. Binding a normal prop is
+  a compile error.
+- **Accessibility:** use real buttons and a `radiogroup` role (as above), so the control works
+  with the keyboard and screen readers.
+
+## Further reading
+
+- [Angular: Signal forms custom controls](https://angular.dev/guide/forms/signals/custom-controls)
+- [Angular: Model inputs](https://angular.dev/guide/components/inputs#model-inputs)
+- [Vue: Component v-model](https://vuejs.org/guide/components/v-model.html)
+- [React: Sharing state between components](https://react.dev/learn/sharing-state-between-components)
+- [Svelte: $bindable](https://svelte.dev/docs/svelte/$bindable)
