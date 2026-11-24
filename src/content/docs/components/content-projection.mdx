@@ -1,0 +1,96 @@
+---
+title: 'Content projection & slots'
+description: 'Passing markup into a component: Angular ng-content, Vue slots, React children and render props, Svelte snippets.'
+sidebar:
+  order: 3
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ProjectionDemo as NgDemo } from '../../../demos/projection/angular/projection-demo';
+import VueDemo from '../../../demos/projection/vue/ProjectionDemo.vue';
+import { ProjectionDemo as ReactDemo } from '../../../demos/projection/react/ProjectionDemo';
+import SvelteDemo from '../../../demos/projection/svelte/ProjectionDemo.svelte';
+
+import angular0 from '../../../demos/projection/angular/contact-list.ts?raw';
+import angular1 from '../../../demos/projection/angular/projection-demo.ts?raw';
+import vue0 from '../../../demos/projection/vue/ContactList.vue?raw';
+import vue1 from '../../../demos/projection/vue/ProjectionDemo.vue?raw';
+import react0 from '../../../demos/projection/react/ContactList.tsx?raw';
+import react1 from '../../../demos/projection/react/ProjectionDemo.tsx?raw';
+import svelte0 from '../../../demos/projection/svelte/ContactList.svelte?raw';
+import svelte1 from '../../../demos/projection/svelte/ProjectionDemo.svelte?raw';
+
+**One line:** sometimes a component should receive **markup**, not just data — a header, a footer,
+or "how to draw each item".
+
+## Mental model
+
+|         | Static content                      | Content that receives data from the child      |
+| ------- | ----------------------------------- | ---------------------------------------------- |
+| Angular | `<ng-content>` (projected once)     | `<ng-template let-x>` + `ngTemplateOutlet`     |
+| Vue     | `<slot>` / named slots              | Scoped slots: `<slot :contact="c">`            |
+| React   | `children` / any prop holding JSX   | Render props: `renderItem={(c) => …}`          |
+| Svelte  | `children` snippet / named snippets | Snippets with parameters: `{#snippet item(c)}` |
+
+## A list with a custom header, item and footer
+
+`ContactList` owns the frame and the loop. The parent decides the header, how each contact looks,
+and what goes in the footer.
+
+<Compare
+  code={{
+    angular: [
+      { title: 'contact-list.ts', code: angular0 },
+      { title: 'projection-demo.ts (parent)', code: angular1 },
+    ],
+    vue: [
+      { title: 'ContactList.vue', code: vue0 },
+      { title: 'ProjectionDemo.vue (parent)', code: vue1 },
+    ],
+    react: [
+      { title: 'ContactList.tsx', code: react0 },
+      { title: 'ProjectionDemo.tsx (parent)', code: react1 },
+    ],
+    svelte: [
+      { title: 'ContactList.svelte', code: svelte0 },
+      { title: 'ProjectionDemo.svelte (parent)', code: svelte1 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="projection" />
+
+## Version notes
+
+- Angular `contentChild()` signal query <VersionBadge since="19.0" /> stable (preview in 17.2) ·
+  `<ng-content>` fallback content <VersionBadge since="18.0" />
+- Vue `defineSlots` <VersionBadge since="3.3" /> (types only)
+- Svelte snippets `{#snippet}` / `{@render}` <VersionBadge since="5.0" /> replace `<slot>`
+  <VersionBadge since="3.0" status="legacy" />
+
+## Gotchas
+
+- **Angular `<ng-content>` is projected once**, even inside `@if` or `@for` — the content exists
+  whether or not it's shown. For repeated or conditional content, use `<ng-template>`.
+- **Angular `select`** takes a CSS selector: `[header]`, `.title`, `app-icon`.
+- **Vue scoped slot props** are read-only snapshots for the slot; to change data, emit an event.
+- **React `children` is just a prop.** Anything can go in a prop, so "named slots" need no special API.
+- **Svelte 5: content between a component's tags becomes the `children` snippet.** Render it with
+  `{@render children?.()}` — the `?.` handles no content.
+
+## Further reading
+
+- [Angular: Content projection](https://angular.dev/guide/components/content-projection)
+- [Vue: Slots](https://vuejs.org/guide/components/slots.html)
+- [React: Passing JSX as children](https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children)
+- [Svelte: Snippets](https://svelte.dev/docs/svelte/snippet)

@@ -1,0 +1,85 @@
+---
+title: 'Side effects'
+description: 'Running code when state changes: Angular effect, Vue watch, React useEffect and Svelte $effect.'
+sidebar:
+  order: 3
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { NoteAutosave as NgDemo } from '../../../demos/effects/angular/note-autosave';
+import VueDemo from '../../../demos/effects/vue/NoteAutosave.vue';
+import { NoteAutosave as ReactDemo } from '../../../demos/effects/react/NoteAutosave';
+import SvelteDemo from '../../../demos/effects/svelte/NoteAutosave.svelte';
+
+import angular0 from '../../../demos/effects/angular/note-autosave.ts?raw';
+import vue0 from '../../../demos/effects/vue/NoteAutosave.vue?raw';
+import react0 from '../../../demos/effects/react/NoteAutosave.tsx?raw';
+import svelte0 from '../../../demos/effects/svelte/NoteAutosave.svelte?raw';
+
+**One line:** an effect runs code _because_ state changed — to talk to something outside the
+framework: storage, timers, the document title, a chart library, a WebSocket.
+
+## Mental model
+
+- **Angular `effect()`**, **Vue `watchEffect()`** and **Svelte `$effect`** track what they read and
+  re-run when it changes.
+- **Vue `watch()`** watches a source you name and gives you the new and old value. It does not run
+  on start unless you ask.
+- **React `useEffect`** runs after render. You list its dependencies; React re-runs it when one of
+  them changed since the last render.
+- All four let you **clean up** before the next run and when the component goes away.
+
+## Autosave a note
+
+Type in the box: the note is saved to `localStorage` 600 ms after you stop typing. Each keystroke
+re-runs the effect, and the cleanup cancels the previous timer. Reload the page — the text stays.
+
+<Compare
+  code={{
+    angular: [{ title: 'note-autosave.ts', code: angular0 }],
+    vue: [{ title: 'NoteAutosave.vue', code: vue0 }],
+    react: [{ title: 'NoteAutosave.tsx', code: react0 }],
+    svelte: [{ title: 'NoteAutosave.svelte', code: svelte0 }],
+  }}
+>
+  <NgDemo slot="angular" client:only="@analogjs/astro-angular" />
+  <VueDemo slot="vue" client:only="vue" />
+  <ReactDemo slot="react" client:only="react" />
+  <SvelteDemo slot="svelte" client:only="svelte" />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="effects" />
+
+## Version notes
+
+- Angular `effect()` <VersionBadge since="20.0" /> stable (preview from 16)
+- Vue `onWatcherCleanup()` <VersionBadge since="3.5" /> — an alternative to the `onCleanup` parameter
+- React `useEffect` <VersionBadge since="16.8" /> · `useEffectEvent` <VersionBadge since="19.2" />
+  for reading the latest props inside an effect without re-running it
+- Svelte `$effect` <VersionBadge since="5.0" />
+
+## Gotchas
+
+- **You probably need fewer effects than you think.** Derived values belong in `computed` /
+  `$derived` / render, and responding to a click belongs in the click handler.
+- **Effects run on start.** Angular, React and Svelte run once after the component appears; the
+  demos skip that first run so they don't save on load. Vue's `watch` doesn't, unless `immediate: true`.
+- **React StrictMode runs effects twice** in development (mount → cleanup → mount) to prove your
+  cleanup works.
+- **Writing state inside an effect** can loop forever if the effect also reads it. Angular and
+  Svelte track only what you _read_; use `untracked()` / `untrack()` when you need to read without
+  depending on it.
+- **Effects don't run on the server** (SSR) in any of the four — `localStorage` is safe there. These
+  demos render only in the browser because they read `localStorage` during setup.
+
+## Further reading
+
+- [Angular: Effects](https://angular.dev/guide/signals#effects)
+- [Vue: Watchers](https://vuejs.org/guide/essentials/watchers.html)
+- [React: Synchronizing with effects](https://react.dev/learn/synchronizing-with-effects)
+- [Svelte: $effect](https://svelte.dev/docs/svelte/$effect)

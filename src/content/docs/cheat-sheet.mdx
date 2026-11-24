@@ -1,0 +1,68 @@
+---
+title: Cheat sheet
+description: Every term on this site mapped across Angular, Vue, React and Svelte, on one page.
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import MappingTable from '../../components/MappingTable.astro';
+import { frameworks } from '../../data/versions';
+
+All mapping tables from the concept pages in one place. Versions:
+{frameworks.map((f) => `${f.name} ${f.version}`).join(' · ')}.
+
+## Project structure
+
+<MappingTable topic="structure" />
+
+## Component anatomy
+
+<MappingTable topic="anatomy" />
+
+## Templating
+
+<MappingTable topic="templating" />
+
+## Data binding
+
+<MappingTable topic="binding" />
+
+## Reactivity & derived state
+
+<MappingTable topic="reactivity" />
+
+## Side effects
+
+<MappingTable topic="effects" />
+
+## Lifecycle hooks
+
+<MappingTable topic="lifecycle" />
+
+## Component communication
+
+<MappingTable topic="communication" />
+
+## Content projection
+
+<MappingTable topic="projection" />
+
+## Reusing logic
+
+<MappingTable topic="reuse" />
+
+## Forms
+
+<MappingTable topic="forms" />
+
+## Dependency injection & context
+
+<MappingTable topic="context" />
+
+## Global state
+
+<MappingTable topic="state" />
+
+## Styling
+
+<MappingTable topic="styling" />

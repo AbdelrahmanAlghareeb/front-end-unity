@@ -252,9 +252,15 @@ front-end-unity/
 
 **Phase 2 — Full content**
 
-- Remaining concepts in section order.
-- The four full Contacts apps in `apps/`.
-- Cheat sheet generated from `mappings.ts`.
+- **Batch 1 — done:** templating, reactivity & derived state, side effects, component
+  communication, content projection, code reuse, DI/context, global state (Pinia, Zustand),
+  styling, cheat sheet.
+- **Batch 2:** routing, HTTP & data fetching, rendering model, TypeScript, performance, testing,
+  SSR & meta-frameworks.
+- **Batch 3:** form-library pages (VeeValidate, FormKit, React Hook Form, Formik, TanStack Form,
+  Superforms, Felte) and SvelteKit form actions / remote functions.
+- **Batch 4:** the four full Contacts apps in `apps/` (needed for routing/SSR/SvelteKit demos via
+  StackBlitz).
 
 **Phase 3 — Polish**
 

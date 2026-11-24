@@ -1,0 +1,108 @@
+---
+title: 'Reusing logic'
+description: 'Sharing stateful logic: Angular functions and services, Vue composables, React custom hooks and Svelte .svelte.ts modules.'
+sidebar:
+  order: 4
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { DebouncedSearch as NgDemo } from '../../../demos/reuse/angular/debounced-search';
+import VueDemo from '../../../demos/reuse/vue/DebouncedSearch.vue';
+import { DebouncedSearch as ReactDemo } from '../../../demos/reuse/react/DebouncedSearch';
+import SvelteDemo from '../../../demos/reuse/svelte/DebouncedSearch.svelte';
+
+import angular0 from '../../../demos/reuse/angular/debounced.ts?raw';
+import angular1 from '../../../demos/reuse/angular/debounced-search.ts?raw';
+import vue0 from '../../../demos/reuse/vue/useDebounced.ts?raw';
+import vue1 from '../../../demos/reuse/vue/DebouncedSearch.vue?raw';
+import react0 from '../../../demos/reuse/react/useDebounced.ts?raw';
+import react1 from '../../../demos/reuse/react/DebouncedSearch.tsx?raw';
+import svelte0 from '../../../demos/reuse/svelte/debounced.svelte.ts?raw';
+import svelte1 from '../../../demos/reuse/svelte/DebouncedSearch.svelte?raw';
+
+**One line:** pull logic that uses state and effects out of a component, so several components
+can use it.
+
+## Mental model
+
+All four now do this the same way — **a function that calls the framework's reactive primitives**:
+
+- **Angular:** a function that creates `signal`s and `effect`s (or an `@Injectable` service when it
+  should be shared or replaced in tests).
+- **Vue:** a **composable**, `useSomething()`, using `ref`, `computed`, `watch`.
+- **React:** a **custom hook**, `useSomething()`, calling other hooks.
+- **Svelte:** runes in a **`.svelte.ts`** file, usually a class with `$state` fields.
+
+## A debounced search
+
+`debounced` waits until you stop typing for 400 ms before passing the value on. Type fast and
+watch "Searching for" lag behind "Typed".
+
+<Compare
+  code={{
+    angular: [
+      { title: 'debounced.ts', code: angular0 },
+      { title: 'debounced-search.ts', code: angular1 },
+    ],
+    vue: [
+      { title: 'useDebounced.ts', code: vue0 },
+      { title: 'DebouncedSearch.vue', code: vue1 },
+    ],
+    react: [
+      { title: 'useDebounced.ts', code: react0 },
+      { title: 'DebouncedSearch.tsx', code: react1 },
+    ],
+    svelte: [
+      { title: 'debounced.svelte.ts', code: svelte0 },
+      { title: 'DebouncedSearch.svelte', code: svelte1 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="reuse" />
+
+## Reusing DOM behaviour
+
+For behaviour attached to an element (autofocus, click-outside, tooltips):
+
+- **Angular:** attribute directive — `@Directive({ selector: '[appAutofocus]' })`
+- **Vue:** custom directive — `const vAutofocus = { mounted: (el) => el.focus() }`
+- **React:** ref callback — `<input ref={(el) => el?.focus()} />`
+- **Svelte:** attachment `{@attach (el) => el.focus()}` <VersionBadge since="5.29" /> or action
+  `use:autofocus` <VersionBadge since="3.0" />
+
+## Version notes
+
+- Angular `inject()` function <VersionBadge since="14.0" /> — makes function-based reuse possible
+- Vue composables <VersionBadge since="3.0" /> replace mixins <VersionBadge since="2.0" status="legacy" />
+- React custom hooks <VersionBadge since="16.8" /> replace HOCs and render props for logic
+- Svelte `.svelte.ts` / `.svelte.js` modules <VersionBadge since="5.0" />
+
+## Gotchas
+
+- **Call them in the right place.** Angular: injection context. Vue: synchronously in `setup`.
+  React: top level of a component/hook, never in a condition or loop. Svelte: during component
+  init when they use `$effect`.
+- **React hooks don't share state.** Two components calling `useDebounced` each get their own
+  copy. For shared state, see [global state](/architecture/global-state/).
+- **Svelte: pass getters, not values.** `new Debounced(query)` would pass the current string once;
+  `new Debounced(() => query)` lets the class track it.
+- **Angular: services vs functions.** A function is simplest; use a service when you want DI —
+  sharing one instance or swapping it in tests.
+
+## Further reading
+
+- [Angular: Dependency injection](https://angular.dev/guide/di) · [Signals](https://angular.dev/guide/signals)
+- [Vue: Composables](https://vuejs.org/guide/reusability/composables.html)
+- [React: Reusing logic with custom hooks](https://react.dev/learn/reusing-logic-with-custom-hooks)
+- [Svelte: .svelte.js and .svelte.ts files](https://svelte.dev/docs/svelte/svelte-js-files)

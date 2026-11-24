@@ -1,0 +1,10 @@
+/* CSS Modules: class names are renamed per file, so they can't clash */
+.badge {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}

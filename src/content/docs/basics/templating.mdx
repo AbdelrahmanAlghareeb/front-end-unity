@@ -1,0 +1,82 @@
+---
+title: 'Templating: conditions & lists'
+description: 'Conditionals, loops, keys and switch in Angular, Vue, React and Svelte templates.'
+sidebar:
+  order: 3
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ContactDirectory as NgDemo } from '../../../demos/templating/angular/contact-directory';
+import VueDemo from '../../../demos/templating/vue/ContactDirectory.vue';
+import { ContactDirectory as ReactDemo } from '../../../demos/templating/react/ContactDirectory';
+import SvelteDemo from '../../../demos/templating/svelte/ContactDirectory.svelte';
+
+import angular0 from '../../../demos/templating/angular/contact-directory.ts?raw';
+import vue0 from '../../../demos/templating/vue/ContactDirectory.vue?raw';
+import react0 from '../../../demos/templating/react/ContactDirectory.tsx?raw';
+import svelte0 from '../../../demos/templating/svelte/ContactDirectory.svelte?raw';
+
+**One line:** templates decide _what_ to show — this element or that one, and one element per
+item in a list.
+
+## Mental model
+
+- **Angular** has built-in **control-flow blocks**: `@if`, `@for`, `@switch`, `@let`. They replaced
+  the `*ngIf` / `*ngFor` directives.
+- **Vue** puts **directives** on elements: `v-if`, `v-else-if`, `v-else`, `v-for`. To wrap several
+  elements without an extra node, use `<template v-if>`.
+- **React** has no template language. JSX is JavaScript, so you use `? :`, `&&` and `.map()`.
+- **Svelte** has **blocks** in curly braces: `{#if}`, `{#each}`, `{#await}`, `{#key}`.
+
+## The contact directory
+
+Filter by role. Every version shows an index, an icon per role, a favourite marker and a message
+for an empty list.
+
+<Compare
+  code={{
+    angular: [{ title: 'contact-directory.ts', code: angular0 }],
+    vue: [{ title: 'ContactDirectory.vue', code: vue0 }],
+    react: [{ title: 'ContactDirectory.tsx', code: react0 }],
+    svelte: [{ title: 'ContactDirectory.svelte', code: svelte0 }],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="templating" />
+
+## Version notes
+
+- Angular `@if` / `@for` / `@switch` <VersionBadge since="17.0" /> replace `*ngIf` / `*ngFor` /
+  `[ngSwitch]` <VersionBadge since="2.0" status="legacy" />, deprecated in 20.
+- Angular `@let` <VersionBadge since="18.1" />
+- Svelte `{@const}` <VersionBadge since="3.46" /> · `{#each}` without `as` <VersionBadge since="5.0" />
+
+## Gotchas
+
+- **Keys matter.** `track` / `:key` / `key` / `(c.id)` tell the framework which item is which.
+  Using the index as the key breaks state (like a focused input) when items are reordered.
+  Angular's `@for` makes `track` required.
+- **React `&&` with numbers:** `{count && <Badge />}` renders `0` when `count` is `0`.
+  Use `count > 0 && …`.
+- **Vue: don't put `v-if` and `v-for` on the same element.** In Vue 3, `v-if` runs first and can't
+  see the loop variable. Filter in a `computed` instead.
+- **Svelte: `{#each}` without a key** reuses DOM nodes by position, like using the index as a key.
+- **Hidden vs removed:** these all _remove_ elements. To keep them in the DOM and hide them, use
+  `[hidden]` / `v-show` / `hidden={…}` / `hidden={…}`.
+
+## Further reading
+
+- [Angular: Control flow](https://angular.dev/guide/templates/control-flow)
+- [Vue: Conditional rendering](https://vuejs.org/guide/essentials/conditional.html) · [List rendering](https://vuejs.org/guide/essentials/list.html)
+- [React: Conditional rendering](https://react.dev/learn/conditional-rendering) · [Rendering lists](https://react.dev/learn/rendering-lists)
+- [Svelte: `{#if}`](https://svelte.dev/docs/svelte/if) · [`{#each}`](https://svelte.dev/docs/svelte/each)

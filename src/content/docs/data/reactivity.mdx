@@ -1,0 +1,88 @@
+---
+title: 'Reactivity, state & derived values'
+description: 'How Angular signals, Vue refs, React state and Svelte runes hold data and recompute derived values.'
+sidebar:
+  order: 2
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { Favourites as NgDemo } from '../../../demos/reactivity/angular/favourites';
+import VueDemo from '../../../demos/reactivity/vue/Favourites.vue';
+import { Favourites as ReactDemo } from '../../../demos/reactivity/react/Favourites';
+import SvelteDemo from '../../../demos/reactivity/svelte/Favourites.svelte';
+
+import angular0 from '../../../demos/reactivity/angular/favourites.ts?raw';
+import vue0 from '../../../demos/reactivity/vue/Favourites.vue?raw';
+import react0 from '../../../demos/reactivity/react/Favourites.tsx?raw';
+import svelte0 from '../../../demos/reactivity/svelte/Favourites.svelte?raw';
+
+**One line:** _state_ is data that can change; when it does, the framework updates whatever
+depends on it. _Derived_ values are calculated from state and kept up to date for you.
+
+## Mental model
+
+There are two families:
+
+|                         | Fine-grained signals                                                                           | Re-render the component                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Who                     | **Angular** (`signal`), **Vue** (`ref`), **Svelte** (`$state`)                                 | **React** (`useState`)                              |
+| What runs on change     | Only the code and DOM that read the value                                                      | The whole component function, then a DOM diff       |
+| Derived values          | Cached `computed` / `$derived`, recalculated only when an input changes                        | Recalculated on every render (cache with `useMemo`) |
+| Updating arrays/objects | Vue and Svelte: **mutate** (deep proxies). Angular: **replace** (signals compare by reference) | **Replace** — React compares by reference           |
+
+## Favourites
+
+Toggle stars and add contacts. The count and the sorted first names are derived.
+
+<Compare
+  code={{
+    angular: [{ title: 'favourites.ts', code: angular0 }],
+    vue: [{ title: 'Favourites.vue', code: vue0 }],
+    react: [{ title: 'Favourites.tsx', code: react0 }],
+    svelte: [{ title: 'Favourites.svelte', code: svelte0 }],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="reactivity" />
+
+## Version notes
+
+- Angular `signal` / `computed` <VersionBadge since="17.0" /> stable (preview in 16) ·
+  `linkedSignal` <VersionBadge since="20.0" />
+- Vue `ref` / `reactive` / `computed` <VersionBadge since="3.0" />
+- React `useState` / `useMemo` <VersionBadge since="16.8" /> · React Compiler (auto-memoising)
+  <VersionBadge since="1.0" /> — makes most `useMemo` calls unnecessary
+- Svelte `$state` / `$derived` <VersionBadge since="5.0" /> · plain `let` + `$:`
+  <VersionBadge since="3.0" status="legacy" />
+
+## Gotchas
+
+- **Angular: mutating a signal's array does nothing.** `contacts().push(x)` changes the array, but
+  the signal still holds the same reference, so nothing updates. Use `update` with a new array.
+- **Vue: `.value` in script, not in templates.** Refs are unwrapped in templates. Forgetting
+  `.value` in script compares the ref object, not the value.
+- **Vue: destructuring a `reactive()` object loses reactivity.** Use `toRefs()` or keep the object.
+- **React: state updates are not immediate.** After `setCount(count + 1)`, `count` is still the old
+  value until the next render. Use the updater form `setCount(n => n + 1)` when it depends on the
+  previous value.
+- **Svelte: `$state` objects are proxies.** Pass `$state.snapshot(x)` to code outside Svelte
+  (`structuredClone`, `postMessage`, some libraries). Use `$state.raw` for big data you only replace.
+- **Derived values must not have side effects.** No fetching or setting state inside `computed`,
+  `useMemo` or `$derived` — that's what effects are for.
+
+## Further reading
+
+- [Angular: Signals](https://angular.dev/guide/signals)
+- [Vue: Reactivity fundamentals](https://vuejs.org/guide/essentials/reactivity-fundamentals.html) · [Computed](https://vuejs.org/guide/essentials/computed.html)
+- [React: State as a snapshot](https://react.dev/learn/state-as-a-snapshot) · [You might not need an effect](https://react.dev/learn/you-might-not-need-an-effect)
+- [Svelte: $state](https://svelte.dev/docs/svelte/$state) · [$derived](https://svelte.dev/docs/svelte/$derived)

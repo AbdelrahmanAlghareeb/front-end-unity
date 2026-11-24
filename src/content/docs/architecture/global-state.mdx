@@ -1,0 +1,106 @@
+---
+title: 'Global state'
+description: 'Sharing state between unrelated components: Angular signal services, Pinia, Zustand and Svelte rune modules.'
+sidebar:
+  order: 2
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { StateDemo as NgDemo } from '../../../demos/state/angular/state-demo';
+import VueDemo from '../../../demos/state/vue/StateDemo.vue';
+import { StateDemo as ReactDemo } from '../../../demos/state/react/StateDemo';
+import SvelteDemo from '../../../demos/state/svelte/StateDemo.svelte';
+
+import angular0 from '../../../demos/state/angular/favourites-store.ts?raw';
+import angular1 from '../../../demos/state/angular/state-demo.ts?raw';
+import vue0 from '../../../demos/state/vue/favourites.ts?raw';
+import vue1 from '../../../demos/state/vue/FavHeader.vue?raw';
+import vue2 from '../../../demos/state/vue/FavList.vue?raw';
+import react0 from '../../../demos/state/react/favourites.ts?raw';
+import react1 from '../../../demos/state/react/StateDemo.tsx?raw';
+import svelte0 from '../../../demos/state/svelte/favourites.svelte.ts?raw';
+import svelte1 from '../../../demos/state/svelte/FavHeader.svelte?raw';
+import svelte2 from '../../../demos/state/svelte/FavList.svelte?raw';
+
+**One line:** some state belongs to the app, not to one component — the logged-in user, a cart,
+the favourites. A **store** holds it and any component can read or change it.
+
+## Mental model
+
+|         | Built in                                     | Usual choice                               |
+| ------- | -------------------------------------------- | ------------------------------------------ |
+| Angular | A `providedIn: 'root'` service with signals  | That, or NgRx Signal Store for bigger apps |
+| Vue     | `reactive()` exported from a module          | **Pinia** (official, devtools, SSR-safe)   |
+| React   | Context + `useReducer`                       | **Zustand**, Redux Toolkit or Jotai        |
+| Svelte  | `$state` exported from a `.svelte.ts` module | Usually nothing else                       |
+
+## Shared favourites
+
+`FavHeader` and `FavList` are siblings that never talk to each other. Starring a contact in the
+list updates the count in the header through the store.
+
+<Compare
+  code={{
+    angular: [
+      { title: 'favourites-store.ts', code: angular0 },
+      { title: 'state-demo.ts', code: angular1 },
+    ],
+    vue: [
+      { title: 'favourites.ts (Pinia store)', code: vue0 },
+      { title: 'FavHeader.vue', code: vue1 },
+      { title: 'FavList.vue', code: vue2 },
+    ],
+    react: [
+      { title: 'favourites.ts (Zustand store)', code: react0 },
+      { title: 'StateDemo.tsx', code: react1 },
+    ],
+    svelte: [
+      { title: 'favourites.svelte.ts', code: svelte0 },
+      { title: 'FavHeader.svelte', code: svelte1 },
+      { title: 'FavList.svelte', code: svelte2 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="state" />
+
+## Version notes
+
+- Pinia <VersionBadge since="2.0" /> became Vue's official store, replacing Vuex
+  <VersionBadge since="4.0" status="legacy" /> · this site runs Pinia 4.1
+- Zustand <VersionBadge since="5.0" /> (this site runs 5.1) · Redux Toolkit is the
+  recommended way to write Redux
+- NgRx Signal Store <VersionBadge since="17.0" /> (`@ngrx/signals`)
+- Svelte `SvelteSet` / `SvelteMap` <VersionBadge since="5.0" /> · Svelte 3/4 `writable()` stores
+  <VersionBadge since="3.0" status="legacy" /> still work
+
+## Gotchas
+
+- **Don't make everything global.** Form inputs, open/closed toggles and the like belong in the
+  component. Server data usually belongs in a data-fetching layer (see HTTP), not a store.
+- **SSR: module-level state is shared by every request on the server.** Angular services and
+  Pinia are created per app, so they're safe. Zustand and Svelte module state are not — create
+  them per request (e.g. in context) when rendering on the server.
+- **Zustand selectors:** `useFavourites(s => s.ids.size)` re-renders only when the count changes.
+  Selecting a new object each time (`s => ({ a: s.a })`) re-renders on every store change; use
+  `useShallow`.
+- **Pinia: destructuring a store loses reactivity.** Use `storeToRefs(store)` for state and getters.
+- **Svelte: `$state` can't be reassigned across modules.** Export an object or class instance and
+  change its properties, not `export let count = $state(0)`.
+
+## Further reading
+
+- [Angular: Signals in services](https://angular.dev/guide/signals) · [NgRx Signal Store](https://ngrx.io/guide/signals)
+- [Pinia](https://pinia.vuejs.org/)
+- [Zustand](https://zustand.docs.pmnd.rs/)
+- [Svelte: Passing state across modules](https://svelte.dev/docs/svelte/$state#Passing-state-across-modules)

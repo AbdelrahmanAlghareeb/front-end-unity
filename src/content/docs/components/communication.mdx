@@ -1,0 +1,100 @@
+---
+title: 'Component communication'
+description: 'Passing data down and events up: Angular inputs and outputs, Vue props and emits, React and Svelte callback props.'
+sidebar:
+  order: 2
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ContactPicker as NgDemo } from '../../../demos/communication/angular/contact-picker';
+import VueDemo from '../../../demos/communication/vue/ContactPicker.vue';
+import { ContactPicker as ReactDemo } from '../../../demos/communication/react/ContactPicker';
+import SvelteDemo from '../../../demos/communication/svelte/ContactPicker.svelte';
+
+import angular0 from '../../../demos/communication/angular/contact-row.ts?raw';
+import angular1 from '../../../demos/communication/angular/contact-picker.ts?raw';
+import vue0 from '../../../demos/communication/vue/ContactRow.vue?raw';
+import vue1 from '../../../demos/communication/vue/ContactPicker.vue?raw';
+import react0 from '../../../demos/communication/react/ContactRow.tsx?raw';
+import react1 from '../../../demos/communication/react/ContactPicker.tsx?raw';
+import svelte0 from '../../../demos/communication/svelte/ContactRow.svelte?raw';
+import svelte1 from '../../../demos/communication/svelte/ContactPicker.svelte?raw';
+
+**One line:** data flows **down** from parent to child as inputs/props; the child tells the parent
+something happened by sending an **event up**.
+
+## Mental model
+
+- **Angular:** `input()` for data in, `output()` for events out. The parent binds `[contact]` and
+  listens with `(pick)`.
+- **Vue:** `defineProps` for data in, `defineEmits` for events out. The parent binds `:contact` and
+  listens with `@pick`.
+- **React and Svelte:** there are no special events. The parent passes a **function** as a prop and
+  the child calls it.
+
+Whatever the syntax, the parent owns the selected contact; the child only reports clicks.
+
+## The contact picker
+
+Click a name. The row tells the parent which contact was picked; the parent shows the details.
+
+<Compare
+  code={{
+    angular: [
+      { title: 'contact-row.ts', code: angular0 },
+      { title: 'contact-picker.ts (parent)', code: angular1 },
+    ],
+    vue: [
+      { title: 'ContactRow.vue', code: vue0 },
+      { title: 'ContactPicker.vue (parent)', code: vue1 },
+    ],
+    react: [
+      { title: 'ContactRow.tsx', code: react0 },
+      { title: 'ContactPicker.tsx (parent)', code: react1 },
+    ],
+    svelte: [
+      { title: 'ContactRow.svelte', code: svelte0 },
+      { title: 'ContactPicker.svelte (parent)', code: svelte1 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="communication" />
+
+## Version notes
+
+- Angular `input()` / `output()` <VersionBadge since="19.0" /> stable (preview in 17.1 / 17.3);
+  `@Input()` / `@Output()` decorators <VersionBadge since="2.0" /> still work
+- Vue `defineProps` / `defineEmits` <VersionBadge since="3.2" /> (`<script setup>`)
+- Svelte `$props()` <VersionBadge since="5.0" /> replaces `export let` and `createEventDispatcher`
+  <VersionBadge since="3.0" status="legacy" />
+
+## Gotchas
+
+- **Don't change props in the child.** All four treat them as read-only (Vue and Svelte warn,
+  Angular's `input()` has no `set`). Send an event and let the parent change its state.
+- **Angular `output()` is not an RxJS `EventEmitter`** any more — it has `emit()` but no `pipe()`.
+  Use `outputFromObservable()` to turn an observable into an output.
+- **Vue event names:** emit `pick`, listen with `@pick`. Emits declared in `defineEmits` don't fall
+  through to the root element as native listeners.
+- **React/Svelte naming:** the convention is `onPick` (React) and `onpick` (Svelte, matching
+  `onclick`), but any prop name works.
+- **Deep trees:** passing props through many layers ("prop drilling") is a sign you want
+  [context / DI](/architecture/dependency-injection/) or [global state](/architecture/global-state/).
+
+## Further reading
+
+- [Angular: Inputs](https://angular.dev/guide/components/inputs) · [Outputs](https://angular.dev/guide/components/outputs)
+- [Vue: Props](https://vuejs.org/guide/components/props.html) · [Events](https://vuejs.org/guide/components/events.html)
+- [React: Passing props](https://react.dev/learn/passing-props-to-a-component)
+- [Svelte: $props](https://svelte.dev/docs/svelte/$props)

@@ -1,0 +1,101 @@
+---
+title: 'Styling & encapsulation'
+description: 'Component-scoped CSS and dynamic styles in Angular, Vue, React and Svelte.'
+sidebar:
+  order: 3
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { StylingDemo as NgDemo } from '../../../demos/styling/angular/styling-demo';
+import VueDemo from '../../../demos/styling/vue/StylingDemo.vue';
+import { StylingDemo as ReactDemo } from '../../../demos/styling/react/StylingDemo';
+import SvelteDemo from '../../../demos/styling/svelte/StylingDemo.svelte';
+
+import angular0 from '../../../demos/styling/angular/role-badge.ts?raw';
+import angular1 from '../../../demos/styling/angular/styling-demo.ts?raw';
+import vue0 from '../../../demos/styling/vue/RoleBadge.vue?raw';
+import vue1 from '../../../demos/styling/vue/StylingDemo.vue?raw';
+import react0 from '../../../demos/styling/react/RoleBadge.tsx?raw';
+import react1 from '../../../demos/styling/react/RoleBadge.module.css?raw';
+import react2 from '../../../demos/styling/react/StylingDemo.tsx?raw';
+import svelte0 from '../../../demos/styling/svelte/RoleBadge.svelte?raw';
+import svelte1 from '../../../demos/styling/svelte/StylingDemo.svelte?raw';
+
+**One line:** component styles should apply to that component only, and sometimes depend on its
+data.
+
+## Mental model
+
+- **Angular** and **Svelte** scope component styles **by default**. Angular adds attributes like
+  `_ngcontent-abc`; Svelte adds classes like `svelte-xyz`.
+- **Vue** scopes styles when you write `<style scoped>`, adding `data-v-*` attributes.
+- **React** has no styling system. Plain CSS is global; **CSS Modules** (built into Vite) rename
+  classes per file; CSS-in-JS and Tailwind are popular alternatives.
+
+The usual way to pass **data into CSS** in all four is a **CSS custom property** (`--accent`).
+
+## Role badges
+
+Each badge sets `--accent` from its role. The plain `<span class="badge">` underneath shows the
+badge styles didn't leak out of the component.
+
+<Compare
+  code={{
+    angular: [
+      { title: 'role-badge.ts', code: angular0 },
+      { title: 'styling-demo.ts', code: angular1 },
+    ],
+    vue: [
+      { title: 'RoleBadge.vue', code: vue0 },
+      { title: 'StylingDemo.vue', code: vue1 },
+    ],
+    react: [
+      { title: 'RoleBadge.tsx', code: react0 },
+      { title: 'RoleBadge.module.css', code: react1 },
+      { title: 'StylingDemo.tsx', code: react2 },
+    ],
+    svelte: [
+      { title: 'RoleBadge.svelte', code: svelte0 },
+      { title: 'StylingDemo.svelte', code: svelte1 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="styling" />
+
+## Version notes
+
+- Vue `v-bind()` in `<style>` <VersionBadge since="3.2" />
+- Angular `host` bindings in the decorator <VersionBadge since="2.0" /> — preferred over
+  `@HostBinding` · `::ng-deep` is deprecated but still works
+- Svelte `style:--name` <VersionBadge since="3.46" /> · `class={{ … }}` objects
+  <VersionBadge since="5.16" />
+
+## Gotchas
+
+- **Scoped styles don't reach child components** (except their root element in Vue). Style
+  children through their own inputs/props or CSS variables, or use `:deep()` / `:global()`.
+- **Angular `ViewEncapsulation.ShadowDom`** gives real shadow DOM; global styles (including this
+  site's) don't get in.
+- **React: `class` → `className`, inline styles are objects** (`style={{ fontWeight: 600 }}`) and
+  CSS variables need a cast in TypeScript.
+- **Svelte removes unused selectors** and warns about them. A selector for markup in a child
+  component counts as unused — wrap it in `:global()`.
+- **Tailwind works the same in all four** — utility classes in the template, no scoping needed.
+
+## Further reading
+
+- [Angular: Styling components](https://angular.dev/guide/components/styling)
+- [Vue: SFC CSS features](https://vuejs.org/api/sfc-css-features.html)
+- [Vite: CSS Modules](https://vite.dev/guide/features.html#css-modules)
+- [Svelte: Scoped styles](https://svelte.dev/docs/svelte/scoped-styles)

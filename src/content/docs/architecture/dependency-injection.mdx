@@ -1,0 +1,98 @@
+---
+title: 'Dependency injection & context'
+description: 'Sharing a value with a whole subtree: Angular DI, Vue provide/inject, React context and Svelte context.'
+sidebar:
+  order: 1
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { AccentDemo as NgDemo } from '../../../demos/context/angular/accent';
+import VueDemo from '../../../demos/context/vue/AccentDemo.vue';
+import { AccentDemo as ReactDemo } from '../../../demos/context/react/AccentDemo';
+import SvelteDemo from '../../../demos/context/svelte/AccentDemo.svelte';
+
+import angular0 from '../../../demos/context/angular/accent.ts?raw';
+import vue0 from '../../../demos/context/vue/accent.ts?raw';
+import vue1 from '../../../demos/context/vue/AccentDemo.vue?raw';
+import vue2 from '../../../demos/context/vue/ContactPanel.vue?raw';
+import vue3 from '../../../demos/context/vue/AccentBadge.vue?raw';
+import react0 from '../../../demos/context/react/AccentDemo.tsx?raw';
+import svelte0 from '../../../demos/context/svelte/accent.ts?raw';
+import svelte1 from '../../../demos/context/svelte/AccentDemo.svelte?raw';
+import svelte2 from '../../../demos/context/svelte/ContactPanel.svelte?raw';
+import svelte3 from '../../../demos/context/svelte/AccentBadge.svelte?raw';
+
+**One line:** a parent makes a value available to **every descendant**, without passing it
+through the components in between.
+
+## Mental model
+
+- **Angular** has a full **dependency injection** system. Classes (services) are registered with
+  _providers_ at the app, route or component level, and anything below asks for them with
+  `inject()`. It's used for everything: HTTP, routing, state, config.
+- **Vue `provide` / `inject`**, **React context** and **Svelte context** are lighter: a parent puts
+  a value under a key, and descendants read the nearest one.
+
+## An accent colour three levels down
+
+The parent picks a colour; `ContactPanel` in the middle has no props; `AccentBadge` at the bottom
+reads the colour directly.
+
+<Compare
+  code={{
+    angular: [{ title: 'accent.ts', code: angular0 }],
+    vue: [
+      { title: 'accent.ts', code: vue0 },
+      { title: 'AccentDemo.vue (provides)', code: vue1 },
+      { title: 'ContactPanel.vue (middle)', code: vue2 },
+      { title: 'AccentBadge.vue (reads)', code: vue3 },
+    ],
+    react: [{ title: 'AccentDemo.tsx', code: react0 }],
+    svelte: [
+      { title: 'accent.ts', code: svelte0 },
+      { title: 'AccentDemo.svelte (provides)', code: svelte1 },
+      { title: 'ContactPanel.svelte (middle)', code: svelte2 },
+      { title: 'AccentBadge.svelte (reads)', code: svelte3 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="context" />
+
+## Version notes
+
+- Angular `inject()` <VersionBadge since="14.0" /> — constructor injection
+  <VersionBadge since="2.0" /> still works
+- React `use(Context)` and `<Context value>` <VersionBadge since="19.0" /> — `useContext` and
+  `<Context.Provider>` <VersionBadge since="16.8" /> still work
+- Svelte `createContext` <VersionBadge since="5.40" /> — `setContext` / `getContext`
+  <VersionBadge since="3.0" /> still work
+
+## Gotchas
+
+- **Angular: where you provide decides how many instances.** `providedIn: 'root'` = one for the
+  app; `providers: [X]` on a component = a new one for that component and its children.
+- **Vue: provide a `ref`, not `.value`**, or descendants get a frozen copy.
+- **React: every consumer re-renders when the value changes.** Keep context values small, or
+  split them, and memoise objects you pass.
+- **Svelte: context isn't reactive by itself.** Share a `$state` object (as the demo does) and
+  mutate its properties; replacing the object won't reach children that already read it.
+- **Context must be set during component setup** in Vue and Svelte — not in an event handler or
+  after an `await`.
+
+## Further reading
+
+- [Angular: Dependency injection](https://angular.dev/guide/di)
+- [Vue: Provide / Inject](https://vuejs.org/guide/components/provide-inject.html)
+- [React: Passing data deeply with context](https://react.dev/learn/passing-data-deeply-with-context)
+- [Svelte: Context](https://svelte.dev/docs/svelte/context)

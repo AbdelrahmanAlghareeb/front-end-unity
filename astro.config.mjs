@@ -15,6 +15,17 @@ import angular from '@analogjs/astro-angular';
 const angularHmrGuard = () => ({
   name: 'front-end-unity:angular-hmr-guard',
   enforce: /** @type {const} */ ('pre'),
+  /**
+   * Dev only: @vitejs/plugin-vue compiles `<script lang="ts">` with Vite's whole
+   * `oxc` config, including React fast refresh, so Vue files that call a
+   * `use…()` function get `$RefreshSig$()` calls. The browser defines it (React
+   * preamble); server rendering doesn't, so give it a no-op there.
+   */
+  configureServer() {
+    const g = /** @type {any} */ (globalThis);
+    g.$RefreshSig$ ??= () => (/** @type {unknown} */ type) => type;
+    g.$RefreshReg$ ??= () => {};
+  },
   /** @param {import('vite').HmrContext} ctx */
   handleHotUpdate(ctx) {
     if (/\.(css|html?)$/.test(ctx.file) && !ctx.file.includes('/angular/')) {
@@ -39,10 +50,12 @@ export default defineConfig({
         { label: 'Data & reactivity', items: [{ autogenerate: { directory: 'data' } }] },
         { label: 'Components', items: [{ autogenerate: { directory: 'components' } }] },
         { label: 'Forms', items: [{ autogenerate: { directory: 'forms' } }] },
+        { label: 'App architecture', items: [{ autogenerate: { directory: 'architecture' } }] },
+        { label: 'Reference', items: [{ label: 'Cheat sheet', link: '/cheat-sheet/' }] },
       ],
     }),
-    react({ include: ['**/demos/**/react/**/*.tsx'] }),
-    vue(),
+    react({ include: [/\/demos\/.*\/react\/.*\.tsx$/] }),
+    vue({ appEntrypoint: '/src/vue-app' }),
     svelte(),
     angular({
       vite: {
