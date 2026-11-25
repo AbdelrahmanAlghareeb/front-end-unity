@@ -1,7 +1,7 @@
 /**
  * Fake REST API for the Contacts demos, served in the browser by MSW.
  *
- *   GET    /api/contacts?q=        list (optional name/email search)
+ *   GET    /api/contacts?q=        list (optional name/email search; &fail → 500)
  *   GET    /api/contacts/:id       one contact
  *   POST   /api/contacts           create   → 201, 409 if email exists
  *   PUT    /api/contacts/:id       update
@@ -27,8 +27,12 @@ const notFound = () => HttpResponse.json({ message: 'Contact not found' }, { sta
 
 export const handlers = [
   http.get('/api/contacts', async ({ request }) => {
-    await delay(300);
-    const q = new URL(request.url).searchParams.get('q')?.toLowerCase() ?? '';
+    await delay(500);
+    const params = new URL(request.url).searchParams;
+    if (params.has('fail')) {
+      return HttpResponse.json({ message: 'The server is having a bad day' }, { status: 500 });
+    }
+    const q = params.get('q')?.toLowerCase() ?? '';
     return HttpResponse.json(
       contacts.filter((c) => c.name.toLowerCase().includes(q) || c.email.includes(q)),
     );

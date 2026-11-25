@@ -33,8 +33,12 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-export const listContacts = (q = '') =>
-  request<Contact[]>(`/api/contacts?q=${encodeURIComponent(q)}`);
+/** Search contacts. Pass an AbortSignal to cancel; `fail` makes the server answer 500. */
+export const listContacts = (
+  q = '',
+  { signal, fail = false }: { signal?: AbortSignal; fail?: boolean } = {},
+) =>
+  request<Contact[]>(`/api/contacts?q=${encodeURIComponent(q)}${fail ? '&fail' : ''}`, { signal });
 
 export const getContact = (id: number) => request<Contact>(`/api/contacts/${id}`);
 

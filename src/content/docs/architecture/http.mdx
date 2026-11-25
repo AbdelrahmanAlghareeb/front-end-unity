@@ -1,0 +1,151 @@
+---
+title: 'HTTP & data fetching'
+description: 'Loading server data with loading, error and cancellation in Angular, Vue, React and Svelte.'
+sidebar:
+  order: 4
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { ContactLookup as NgDemo } from '../../../demos/http/angular/contact-lookup';
+import VueDemo from '../../../demos/http/vue/ContactLookup.vue';
+import { ContactLookup as ReactDemo } from '../../../demos/http/react/ContactLookup';
+import SvelteDemo from '../../../demos/http/svelte/ContactLookup.svelte';
+
+import angular0 from '../../../demos/http/angular/contact-lookup.ts?raw';
+import vue0 from '../../../demos/http/vue/ContactLookup.vue?raw';
+import react0 from '../../../demos/http/react/ContactLookup.tsx?raw';
+import svelte0 from '../../../demos/http/svelte/ContactLookup.svelte?raw';
+
+**One line:** fetching data means handling three states — loading, error, data — and making sure
+a slow old response never replaces a newer one.
+
+## Mental model
+
+- **Angular** has a declarative primitive: `resource()` (or `httpResource()` with `HttpClient`).
+  Give it reactive parameters and a loader; it refetches, cancels and exposes `isLoading()`,
+  `error()` and `value()` as signals.
+- **Svelte** treats promises as values: a `$derived` promise plus an `{#await}` block. Only the
+  latest promise is shown.
+- **Vue** and **React** have no built-in primitive in the core library. You fetch in `watch` /
+  `useEffect` and cancel in the cleanup — or, much more commonly, use **TanStack Query**
+  (both) or **Pinia Colada** (Vue), which add caching and retries.
+
+## Contact lookup
+
+Type to search. Each keystroke starts a request (500 ms); older ones are cancelled. Tick
+**Simulate server error** to see the error state.
+
+<Compare
+  code={{
+    angular: [{ title: 'contact-lookup.ts', code: angular0 }],
+    vue: [{ title: 'ContactLookup.vue', code: vue0 }],
+    react: [{ title: 'ContactLookup.tsx', code: react0 }],
+    svelte: [{ title: 'ContactLookup.svelte', code: svelte0 }],
+  }}
+>
+  <NgDemo slot="angular" client:only="@analogjs/astro-angular" />
+  <VueDemo slot="vue" client:only="vue" />
+  <ReactDemo slot="react" client:only="react" />
+  <SvelteDemo slot="svelte" client:only="svelte" />
+</Compare>
+
+## Mapping
+
+<MappingTable topic="http" />
+
+Notice what happens to the list **while a new search loads**: React and Vue keep showing the old
+results (the demo code only replaces them when new data arrives), while Angular's `resource()` and
+Svelte's `{#await}` show the loading state instead. `resource()` keeps the old value only for
+`reload()`; Svelte can do the same by awaiting inside the component.
+
+## In real apps
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts
+// httpResource: HttpClient + resource in one call
+contacts = httpResource<Contact[]>(() => ({
+  url: '/api/contacts',
+  params: { q: this.query() },
+}));
+
+// Or classic RxJS, still everywhere in existing code
+this.http.get<Contact[]>('/api/contacts', { params: { q } }).subscribe((list) => …);
+```
+
+Needs `provideHttpClient(withFetch())` in `app.config.ts`.
+
+</Fragment>
+<Fragment slot="vue">
+
+```ts
+// TanStack Query for Vue (@tanstack/vue-query)
+const { data, isPending, error } = useQuery({
+  queryKey: ['contacts', query],
+  queryFn: ({ signal }) => listContacts(query.value, { signal }),
+});
+```
+
+In Nuxt: `const { data, status, error } = await useFetch('/api/contacts', { query: { q } })`.
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx
+// TanStack Query (@tanstack/react-query)
+const { data, isPending, error } = useQuery({
+  queryKey: ['contacts', query],
+  queryFn: ({ signal }) => listContacts(query, { signal }),
+});
+```
+
+With a framework (React Router, Next.js), fetch in the route `loader` or a Server Component
+instead, and read it with `useLoaderData()` / props.
+
+</Fragment>
+<Fragment slot="svelte">
+
+```ts
+// SvelteKit: load data for a page in +page.ts
+export const load: PageLoad = async ({ fetch, url }) => ({
+  contacts: await fetch(`/api/contacts?q=${url.searchParams.get('q') ?? ''}`).then((r) => r.json()),
+});
+```
+
+The page reads it as `let { data } = $props()`.
+
+</Fragment>
+</Compare>
+
+## Version notes
+
+- Angular `resource()` / `httpResource()` / `rxResource()` <VersionBadge since="22.0" />
+  (experimental from 19 / 19.2) · `HttpClient` <VersionBadge since="4.3" />
+- Svelte `{#await}` <VersionBadge since="3.0" /> · `await` directly in components
+  <VersionBadge since="5.36" status="experimental" />
+- React `use(promise)` with Suspense <VersionBadge since="19.0" /> — needs a cached promise,
+  usually from a framework or library
+- TanStack Query <VersionBadge since="5.0" /> for React and Vue
+
+## Gotchas
+
+- **Race conditions.** Without cancelling or ignoring stale responses, typing "ab" can show results
+  for "a" if that request finishes last. All four demos handle this; hand-written fetch code often doesn't.
+- **React StrictMode fetches twice** in development (effect → cleanup → effect). The abort in
+  the cleanup makes that harmless.
+- **Angular `HttpClient` observables are lazy** — nothing is sent until something subscribes.
+- **Svelte `$derived` promises start immediately**, also during server rendering unless the page
+  is client-only; in SvelteKit, use `load` for data the page needs on first paint.
+- **Don't put server data in a global store** just to share it. A query cache (TanStack,
+  Pinia Colada, `resource`, SvelteKit `load`) already dedupes and refreshes it.
+
+## Further reading
+
+- [Angular: Async reactivity with resources](https://angular.dev/guide/signals/resource) · [httpResource](https://angular.dev/guide/http/http-resource)
+- [Vue: Watchers (side effects)](https://vuejs.org/guide/essentials/watchers.html) · [TanStack Query Vue](https://tanstack.com/query/latest/docs/framework/vue/overview)
+- [React: Fetching data in effects](https://react.dev/learn/synchronizing-with-effects#fetching-data) · [TanStack Query](https://tanstack.com/query/latest)
+- [Svelte: `{#await}`](https://svelte.dev/docs/svelte/await) · [SvelteKit: Loading data](https://svelte.dev/docs/kit/load)

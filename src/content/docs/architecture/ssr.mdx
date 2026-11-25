@@ -1,0 +1,168 @@
+---
+title: SSR & meta-frameworks
+description: 'Server rendering, hydration and static generation with Angular SSR, Nuxt, Next.js and SvelteKit.'
+sidebar:
+  order: 6
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+**One line:** server-side rendering (SSR) sends real HTML on the first request — faster first
+paint, better SEO — and then **hydrates** it in the browser so it becomes interactive.
+
+This site itself is an example: Astro renders each demo to HTML at build time and hydrates it
+in the browser (`client:load`), except demos that need the browser from the start (`client:only`).
+
+## Mental model
+
+|             | SSR comes from                             | Data loading                                     | Static pages                                   |
+| ----------- | ------------------------------------------ | ------------------------------------------------ | ---------------------------------------------- |
+| **Angular** | `@angular/ssr` (or Analog)                 | `resource`/`HttpClient`, cached into the HTML    | Per-route `RenderMode.Prerender`               |
+| **Vue**     | **Nuxt**                                   | `useFetch` / `useAsyncData`                      | `routeRules: { '/': { prerender: true } }`     |
+| **React**   | **Next.js** or React Router framework mode | Server Components (`async` components), `loader` | Default in Next for pages without dynamic data |
+| **Svelte**  | **SvelteKit** (built in)                   | `load` in `+page.ts` / `+page.server.ts`         | `export const prerender = true`                |
+
+React is the odd one out: **Server Components** run only on the server and never hydrate — only
+components marked `'use client'` ship JavaScript.
+
+## Start a project with SSR
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```bash
+ng new contacts --ssr
+# or add it later
+ng add @angular/ssr
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```bash
+npm create nuxt@latest contacts
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```bash
+npx create-next-app@latest contacts
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```bash
+npx sv create contacts   # SSR is on by default
+```
+
+</Fragment>
+</Compare>
+
+## A server-rendered detail page
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="src/app/app.routes.server.ts"
+import { RenderMode, type ServerRoute } from '@angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Prerender },
+  { path: 'contacts/:id', renderMode: RenderMode.Server },
+  { path: '**', renderMode: RenderMode.Server },
+];
+```
+
+```ts title="src/app/app.config.ts"
+providers: [provideClientHydration(withEventReplay(), withIncrementalHydration())],
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```vue title="app/pages/contacts/[id].vue"
+<script setup lang="ts">
+const route = useRoute();
+// Runs on the server; the result is sent with the HTML and reused on hydration
+const { data: contact } = await useFetch(`/api/contacts/${route.params.id}`);
+</script>
+
+<template>
+  <h1>{{ contact?.name }}</h1>
+</template>
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx title="app/contacts/[id]/page.tsx"
+// A Server Component: async, runs only on the server, ships no JS
+export default async function ContactPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const contact = await db.contacts.find(Number(id));
+  return (
+    <>
+      <h1>{contact.name}</h1>
+      <FavouriteButton id={contact.id} /> {/* a 'use client' component */}
+    </>
+  );
+}
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```ts title="src/routes/contacts/[id]/+page.server.ts"
+export const load = async ({ params }) => ({
+  contact: await db.contacts.find(Number(params.id)), // server only
+});
+```
+
+```svelte title="src/routes/contacts/[id]/+page.svelte"
+<script lang="ts">
+  let { data } = $props();
+</script>
+
+<h1>{data.contact.name}</h1>
+```
+
+</Fragment>
+</Compare>
+
+## Mapping
+
+<MappingTable topic="ssr" />
+
+## Version notes
+
+- Angular `@angular/ssr` <VersionBadge since="17.0" /> · server route render modes
+  <VersionBadge since="19.0" /> · incremental hydration <VersionBadge since="19.0" />
+- Nuxt <VersionBadge since="4.0" /> — the `app/` directory is the default source folder
+- Next.js App Router <VersionBadge since="13.4" /> · `params` is a `Promise`
+  <VersionBadge since="15.0" />
+- React Server Components <VersionBadge since="19.0" /> (in React itself)
+- SvelteKit <VersionBadge since="3.0" />
+
+## Gotchas
+
+- **No `window`, `document` or `localStorage` on the server.** Use `afterNextRender` /
+  `onMounted` / `useEffect` / `onMount` (they only run in the browser), or check the environment.
+- **Hydration mismatches:** HTML rendered with `Date.now()`, `Math.random()` or the user's
+  timezone differs between server and browser and causes warnings or re-renders.
+- **Shared state leaks between users.** Module-level state on the server is shared by every
+  request — see [Global state](/architecture/global-state/).
+- **Next.js: `'use client'` marks a boundary**, not a single component — everything it imports
+  becomes client code too.
+- **Static is often enough.** Pages with the same content for everyone (docs, marketing, this
+  site) can be prerendered and served from a CDN.
+
+## Further reading
+
+- [Angular: Server-side and hybrid rendering](https://angular.dev/guide/ssr)
+- [Nuxt: Rendering modes](https://nuxt.com/docs/guide/concepts/rendering)
+- [Next.js: Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components)
+- [SvelteKit: Page options](https://svelte.dev/docs/kit/page-options)

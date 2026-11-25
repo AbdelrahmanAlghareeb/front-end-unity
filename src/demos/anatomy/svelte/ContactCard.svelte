@@ -7,7 +7,9 @@
     onfavouritechange,
   }: { contact: Contact; onfavouritechange?: (value: boolean) => void } = $props();
 
-  // Local state, starts from the prop
+  // Local state, starts from the prop. Reading the prop only once is
+  // intentional here, so tell the compiler not to warn about it.
+  // svelte-ignore state_referenced_locally
   let favourite = $state(contact.favourite);
 
   // Derived value

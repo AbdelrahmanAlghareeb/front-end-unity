@@ -1,0 +1,309 @@
+---
+title: Routing
+description: 'Pages, URL parameters, links, guards and lazy loading with Angular Router, Vue Router, React Router and SvelteKit.'
+sidebar:
+  order: 5
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+**One line:** a router maps URLs to components, keeps the browser history in sync and lets you
+load each page's code and data only when it's visited.
+
+These examples cover the Contacts app's routes: a list at `/`, a detail page at `/contacts/:id`
+that needs a logged-in user, a lazily loaded `/settings` page and a 404. Routing needs a full
+app, so this page shows code only — the complete Contacts apps (Phase 2, batch 4) will run it.
+
+## Mental model
+
+- **Angular Router** and **Vue Router** use a **route config**: an array of `{ path, component }`.
+  Vue Router 5 can also generate it from files with its Vite plugin.
+- **React Router** has a config mode (shown here) and a framework mode with file routes, built on
+  the same `loader` / `action` ideas.
+- **SvelteKit** routing **is the folder structure**: `src/routes/contacts/[id]/+page.svelte` is
+  `/contacts/:id`. There is no config file.
+
+## Define the routes
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="src/app/app.routes.ts"
+import type { Routes } from '@angular/router';
+import { authGuard } from './auth.guard';
+import { ContactList } from './contact-list';
+import { ContactDetail } from './contact-detail';
+import { NotFound } from './not-found';
+
+export const routes: Routes = [
+  { path: '', component: ContactList },
+  { path: 'contacts/:id', component: ContactDetail, canActivate: [authGuard] },
+  { path: 'settings', loadComponent: () => import('./settings').then((m) => m.Settings) },
+  { path: '**', component: NotFound },
+];
+```
+
+```ts title="src/app/app.config.ts"
+providers: [provideRouter(routes, withComponentInputBinding())],
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```ts title="src/router/index.ts"
+import { createRouter, createWebHistory } from 'vue-router';
+import ContactList from '../views/ContactList.vue';
+import ContactDetail from '../views/ContactDetail.vue';
+import NotFound from '../views/NotFound.vue';
+
+export default createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: ContactList },
+    { path: '/contacts/:id', component: ContactDetail, props: true, meta: { requiresAuth: true } },
+    { path: '/settings', component: () => import('../views/Settings.vue') },
+    { path: '/:pathMatch(.*)*', component: NotFound },
+  ],
+});
+```
+
+`app.use(router)` in `main.ts`.
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx title="src/main.tsx"
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    Component: Layout,
+    children: [
+      { index: true, Component: ContactList },
+      { path: 'contacts/:id', Component: ContactDetail, loader: contactLoader },
+      { path: 'settings', lazy: () => import('./settings') }, // module exports `Component`
+      { path: '*', Component: NotFound },
+    ],
+  },
+]);
+
+createRoot(document.getElementById('root')!).render(<RouterProvider router={router} />);
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```text title="src/routes/"
++layout.svelte              ← shared layout (renders children)
++page.svelte                ← /
++error.svelte               ← 404 and other errors
+contacts/[id]/+page.svelte  ← /contacts/:id
+contacts/[id]/+page.ts      ← its data (load)
+settings/+page.svelte       ← /settings (code split automatically)
+```
+
+</Fragment>
+</Compare>
+
+## Read a URL parameter
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="contact-detail.ts"
+export class ContactDetail {
+  // withComponentInputBinding() passes :id in as an input
+  id = input.required<string>();
+  contact = resource({
+    params: () => Number(this.id()),
+    loader: ({ params }) => getContact(params),
+  });
+}
+```
+
+Without input binding: `inject(ActivatedRoute).paramMap`.
+
+</Fragment>
+<Fragment slot="vue">
+
+```vue title="ContactDetail.vue"
+<script setup lang="ts">
+// props: true in the route passes :id as a prop
+const props = defineProps<{ id: string }>();
+// or: const route = useRoute(); route.params.id
+</script>
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx title="contact-detail.tsx"
+export async function contactLoader({ params }: LoaderFunctionArgs) {
+  return getContact(Number(params.id));
+}
+
+export function ContactDetail() {
+  const contact = useLoaderData<typeof contactLoader>();
+  // or: const { id } = useParams();
+  return <h1>{contact.name}</h1>;
+}
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```ts title="contacts/[id]/+page.ts"
+import type { PageLoad } from './$types';
+
+export const load: PageLoad = async ({ params }) => ({
+  contact: await getContact(Number(params.id)),
+});
+```
+
+```svelte title="contacts/[id]/+page.svelte"
+<script lang="ts">
+  let { data } = $props(); // typed from load()
+</script>
+
+<h1>{data.contact.name}</h1>
+```
+
+</Fragment>
+</Compare>
+
+## Links, outlets and navigating in code
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```html
+<a routerLink="/contacts/1" routerLinkActive="active">Ada</a> <router-outlet />
+```
+
+```ts
+inject(Router).navigate(['/contacts', id]);
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```vue
+<RouterLink to="/contacts/1">Ada</RouterLink>
+<RouterView />
+```
+
+```ts
+useRouter().push(`/contacts/${id}`);
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx
+<NavLink to="/contacts/1">Ada</NavLink>
+<Outlet />
+```
+
+```ts
+const navigate = useNavigate();
+navigate(`/contacts/${id}`);
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```svelte
+<!-- plain links: SvelteKit intercepts them -->
+<a href="/contacts/1">Ada</a>
+{@render children()}
+<!-- in +layout.svelte -->
+```
+
+```ts
+import { goto } from '$app/navigation';
+goto(`/contacts/${id}`);
+```
+
+</Fragment>
+</Compare>
+
+## Guards: only for logged-in users
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="auth.guard.ts"
+export const authGuard: CanActivateFn = () =>
+  inject(Auth).loggedIn() || inject(Router).parseUrl('/login');
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```ts title="router/index.ts"
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !useAuth().loggedIn) return '/login';
+});
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```ts
+export async function contactLoader({ params }: LoaderFunctionArgs) {
+  if (!isLoggedIn()) throw redirect('/login');
+  return getContact(Number(params.id));
+}
+```
+
+Or a `middleware` on a parent route to protect a whole branch.
+
+</Fragment>
+<Fragment slot="svelte">
+
+```ts title="contacts/+layout.server.ts"
+import { redirect } from '@sveltejs/kit';
+
+export const load = ({ locals }) => {
+  if (!locals.user) redirect(303, '/login');
+};
+```
+
+</Fragment>
+</Compare>
+
+## Mapping
+
+<MappingTable topic="routing" />
+
+## Version notes
+
+- Angular `withComponentInputBinding()` <VersionBadge since="16.0" /> · functional guards
+  <VersionBadge since="14.2" /> replace class guards <VersionBadge since="2.0" status="legacy" />
+- Vue Router <VersionBadge since="5.0" /> — same API as 4, plus file-based routes via
+  `vue-router/vite` (previously the separate `unplugin-vue-router`)
+- React Router <VersionBadge since="8.0" /> — `react-router-dom` removed: import from
+  `react-router` (and `react-router/dom` for `RouterProvider`); middleware always on
+- SvelteKit <VersionBadge since="3.0" /> · `$app/state` <VersionBadge since="Kit 2.12" />
+  replaces `$app/stores` <VersionBadge since="Kit 1.0" status="legacy" />
+
+## Gotchas
+
+- **Angular: route order matters** — the first match wins, so `**` goes last.
+- **Vue: the same component is reused** when only params change (`/contacts/1` → `/contacts/2`).
+  `setup` doesn't run again; watch `route.params` or the prop.
+- **React Router: `react-router-dom` is gone in v8.** Old tutorials import from it.
+- **SvelteKit: `redirect()` and `error()` throw** — no `throw` keyword needed, and don't wrap them
+  in `try/catch`.
+- **Guards in the browser are UX, not security.** Check permissions again on the server.
+
+## Further reading
+
+- [Angular: Routing](https://angular.dev/guide/routing)
+- [Vue Router](https://router.vuejs.org/)
+- [React Router: Data mode](https://reactrouter.com/start/data/routing)
+- [SvelteKit: Routing](https://svelte.dev/docs/kit/routing)

@@ -4,6 +4,7 @@
   let { count, log }: { count: number; log: (message: string) => void } = $props();
 
   // The <script> body runs once, like a constructor
+  // svelte-ignore state_referenced_locally
   log('script runs (props are ready)');
 
   // Before the DOM is updated

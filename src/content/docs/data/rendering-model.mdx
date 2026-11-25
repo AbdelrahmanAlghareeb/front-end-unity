@@ -1,0 +1,106 @@
+---
+title: 'Rendering model'
+description: 'What each framework re-runs when data changes: change detection, virtual DOM, compiled fine-grained updates.'
+sidebar:
+  order: 4
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { RenderDemo as NgDemo } from '../../../demos/rendering/angular/render-demo';
+import VueDemo from '../../../demos/rendering/vue/RenderDemo.vue';
+import { RenderDemo as ReactDemo } from '../../../demos/rendering/react/RenderDemo';
+import SvelteDemo from '../../../demos/rendering/svelte/RenderDemo.svelte';
+
+import angular0 from '../../../demos/rendering/angular/render-child.ts?raw';
+import angular1 from '../../../demos/rendering/angular/render-demo.ts?raw';
+import vue0 from '../../../demos/rendering/vue/RenderChild.vue?raw';
+import vue1 from '../../../demos/rendering/vue/RenderDemo.vue?raw';
+import react0 from '../../../demos/rendering/react/RenderChild.tsx?raw';
+import react1 from '../../../demos/rendering/react/RenderDemo.tsx?raw';
+import svelte0 from '../../../demos/rendering/svelte/RenderChild.svelte?raw';
+import svelte1 from '../../../demos/rendering/svelte/RenderDemo.svelte?raw';
+
+**One line:** when data changes, every framework must find what to update in the DOM. _How much_
+work it does to find out is the biggest difference between them.
+
+## Mental model
+
+|             | When state changes…                                                                                                                                                                                                                         | Granularity                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| **React**   | Re-runs the component function **and all its children**, builds a new virtual DOM and diffs it                                                                                                                                              | Component subtree             |
+| **Angular** | Checks the bindings of the affected components (zoneless: views marked dirty by signals, events or inputs). `Default` children of a checked component are checked too; `OnPush` children are skipped unless their inputs or signals changed | Component (template bindings) |
+| **Vue**     | Re-renders only the components whose templates read the changed value, with a compiler-optimised virtual DOM diff                                                                                                                           | Component                     |
+| **Svelte**  | Runs the compiled code that updates exactly the DOM nodes that read the value. No virtual DOM, no component re-render                                                                                                                       | DOM node                      |
+
+## Try it
+
+**Parent clicks** changes only the parent's own state. **Rename child** changes the child's input.
+Watch the child's counter in each framework.
+
+<Compare
+  code={{
+    angular: [
+      { title: 'render-child.ts', code: angular0 },
+      { title: 'render-demo.ts (parent)', code: angular1 },
+    ],
+    vue: [
+      { title: 'RenderChild.vue', code: vue0 },
+      { title: 'RenderDemo.vue (parent)', code: vue1 },
+    ],
+    react: [
+      { title: 'RenderChild.tsx', code: react0 },
+      { title: 'RenderDemo.tsx (parent)', code: react1 },
+    ],
+    svelte: [
+      { title: 'RenderChild.svelte', code: svelte0 },
+      { title: 'RenderDemo.svelte (parent)', code: svelte1 },
+    ],
+  }}
+>
+  <NgDemo slot="angular" client:only="@analogjs/astro-angular" />
+  <VueDemo slot="vue" client:only="vue" />
+  <ReactDemo slot="react" client:only="react" />
+  <SvelteDemo slot="svelte" client:only="svelte" />
+</Compare>
+
+Expected results:
+
+- **React:** both buttons re-render the child — the parent's render re-runs its children.
+- **Angular:** both buttons re-check the child (it uses the `Default` strategy). Checking is cheap
+  — only bindings are compared — and `changeDetection: ChangeDetectionStrategy.OnPush` would skip
+  it on **Parent clicks**.
+- **Vue:** only **Rename child** re-renders it.
+- **Svelte:** only **Rename child** updates it, and only the one text node.
+
+## Version notes
+
+- Angular zoneless change detection <VersionBadge since="20.2" /> stable; the default for new
+  apps <VersionBadge since="21.0" /> (zone.js before)
+- React Compiler <VersionBadge since="1.0" /> — memoises components automatically, so the child
+  above would skip re-rendering without `memo()`
+- Vue Vapor mode (no virtual DOM, Svelte-like output) <VersionBadge since="3.6 RC" status="experimental" /> — Vue 3.6 is still a release candidate
+- Svelte 5 runes (signal-based) <VersionBadge since="5.0" /> — Svelte 3/4 used compile-time
+  dirty-checking
+
+## Gotchas
+
+- **Re-rendering is not slow by default.** React re-renders are usually cheap; optimise with
+  `memo`, `useMemo` or the React Compiler only when you measure a problem.
+- **React: a new object or function prop defeats `memo()`** — `style={{…}}` or `onClick={() => …}`
+  is a new value every render.
+- **Angular `OnPush` + mutable objects:** mutating an input object doesn't mark an `OnPush`
+  component dirty. Use signals or new objects.
+- **Angular without zone.js:** setting a plain field in `setTimeout` or after `await` doesn't
+  update the view. Use signals (as every Angular demo on this site does).
+- **Vue/Svelte: reactivity is tied to reading.** A value read outside the template or a
+  `computed`/`$derived` (e.g. copied into a plain variable) won't update anything.
+
+## Further reading
+
+- [Angular: Zoneless](https://angular.dev/guide/zoneless) · [Skipping subtrees (OnPush)](https://angular.dev/best-practices/skipping-subtrees)
+- [Vue: Rendering mechanism](https://vuejs.org/guide/extras/rendering-mechanism.html)
+- [React: Render and commit](https://react.dev/learn/render-and-commit) · [React Compiler](https://react.dev/learn/react-compiler)
+- [Svelte: Runes](https://svelte.dev/docs/svelte/what-are-runes)

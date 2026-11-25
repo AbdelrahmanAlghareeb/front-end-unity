@@ -51,6 +51,7 @@ export default defineConfig({
         { label: 'Components', items: [{ autogenerate: { directory: 'components' } }] },
         { label: 'Forms', items: [{ autogenerate: { directory: 'forms' } }] },
         { label: 'App architecture', items: [{ autogenerate: { directory: 'architecture' } }] },
+        { label: 'Beyond', items: [{ autogenerate: { directory: 'beyond' } }] },
         { label: 'Reference', items: [{ label: 'Cheat sheet', link: '/cheat-sheet/' }] },
       ],
     }),

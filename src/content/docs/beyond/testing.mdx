@@ -1,0 +1,138 @@
+---
+title: Testing
+description: 'Unit-testing a component in Angular, Vue, React and Svelte with Vitest and Testing Library.'
+sidebar:
+  order: 3
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+**One line:** render a component, act like a user, check what the user would see. All four now
+use **Vitest** as the default test runner.
+
+The tests below target the search box from [Data binding](/data/binding/). They follow each
+library's documented API, but this site doesn't run them yet (a test setup is planned for Phase 3).
+
+## Mental model
+
+- **Testing Library** has the same API for all four: find elements by role, label or text — the
+  way a user would — not by CSS class.
+- **Angular** also has its own `TestBed` and `ComponentFixture`, which give access to the
+  component instance and change detection.
+- For whole flows across pages, use an end-to-end tool (**Playwright** or Cypress) — the same for
+  every framework.
+
+## Test the search box
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="contact-search.spec.ts"
+import { TestBed } from '@angular/core/testing';
+import { ContactSearch } from './contact-search';
+
+it('filters contacts by name', async () => {
+  const fixture = TestBed.createComponent(ContactSearch);
+  await fixture.whenStable();
+
+  const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+  input.value = 'gr';
+  input.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+
+  expect(fixture.nativeElement.querySelectorAll('li').length).toBe(1);
+});
+```
+
+Or `@testing-library/angular` with the same code as the other columns.
+
+</Fragment>
+<Fragment slot="vue">
+
+```ts title="ContactSearch.test.ts"
+import { render, screen } from '@testing-library/vue';
+import userEvent from '@testing-library/user-event';
+import ContactSearch from './ContactSearch.vue';
+
+it('filters contacts by name', async () => {
+  const user = userEvent.setup();
+  render(ContactSearch);
+
+  await user.type(screen.getByLabelText('Search'), 'gr');
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+});
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx title="ContactSearch.test.tsx"
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ContactSearch } from './ContactSearch';
+
+it('filters contacts by name', async () => {
+  const user = userEvent.setup();
+  render(<ContactSearch />);
+
+  await user.type(screen.getByLabelText('Search'), 'gr');
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+});
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```ts title="ContactSearch.test.ts"
+import { render, screen } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import ContactSearch from './ContactSearch.svelte';
+
+it('filters contacts by name', async () => {
+  const user = userEvent.setup();
+  render(ContactSearch);
+
+  await user.type(screen.getByLabelText('Search'), 'gr');
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+});
+```
+
+</Fragment>
+</Compare>
+
+## Mapping
+
+<MappingTable topic="testing" />
+
+## Version notes
+
+- Angular: Vitest is the default for new projects <VersionBadge since="21.0" /> — Karma
+  <VersionBadge since="2.0" status="legacy" /> before
+- Vitest <VersionBadge since="5.0" /> (latest 5.1) · Vue Test Utils / Testing Library work with it
+- React Testing Library <VersionBadge since="16.0" /> — `render` from `@testing-library/react`
+  needs `@testing-library/dom` installed alongside
+- Svelte Testing Library <VersionBadge since="5.0" /> supports Svelte 5 runes
+
+## Gotchas
+
+- **Wait for updates.** All four update the DOM asynchronously; `await` user events and
+  `fixture.whenStable()` before asserting.
+- **Svelte: test files that use runes** must be named `.svelte.test.ts`.
+- **Mock the network, not your code.** MSW (used by this site's demos) works in tests too, so
+  components run their real fetch code.
+- **Angular without zone.js:** use `await fixture.whenStable()` rather than `fixture.detectChanges()`
+  so tests behave like the app.
+- **Snapshot tests break on every markup change.** Prefer assertions on what the user sees.
+
+## Further reading
+
+- [Angular: Testing](https://angular.dev/guide/testing)
+- [Vue: Testing](https://vuejs.org/guide/scaling-up/testing.html)
+- [Testing Library](https://testing-library.com/docs/)
+- [Svelte: Testing](https://svelte.dev/docs/svelte/testing)
+- [Vitest](https://vitest.dev/)

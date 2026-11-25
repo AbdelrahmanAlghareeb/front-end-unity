@@ -255,8 +255,9 @@ front-end-unity/
 - **Batch 1 — done:** templating, reactivity & derived state, side effects, component
   communication, content projection, code reuse, DI/context, global state (Pinia, Zustand),
   styling, cheat sheet.
-- **Batch 2:** routing, HTTP & data fetching, rendering model, TypeScript, performance, testing,
-  SSR & meta-frameworks.
+- **Batch 2 — done:** routing, HTTP & data fetching (live), rendering model (live), TypeScript,
+  performance, testing, SSR & meta-frameworks. Routing/SSR/TS/performance/testing are code
+  comparisons; the testing snippets are not run yet (planned test setup in Phase 3).
 - **Batch 3:** form-library pages (VeeValidate, FormKit, React Hook Form, Formik, TanStack Form,
   Superforms, Felte) and SvelteKit form actions / remote functions.
 - **Batch 4:** the four full Contacts apps in `apps/` (needed for routing/SSR/SvelteKit demos via

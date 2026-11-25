@@ -1,0 +1,176 @@
+---
+title: TypeScript
+description: 'Typing inputs, events and generic components in Angular, Vue, React and Svelte, and checking templates.'
+sidebar:
+  order: 1
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+**One line:** all four work well with TypeScript today. The differences are in how templates get
+checked and how you write a **generic** component.
+
+## Mental model
+
+- **Angular** is written in TypeScript and type-checks templates during the build
+  (`strictTemplates`).
+- **React** components are TypeScript functions, so `tsc` checks JSX like any other code.
+- **Vue** and **Svelte** templates live in their own file formats; a dedicated checker
+  (`vue-tsc`, `svelte-check`) understands them. Your editor uses the same language tools.
+
+## A generic list component
+
+A list that works for any item type `T` with an `id`, and a typed event with the chosen item.
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts title="pick-list.ts"
+@Component({
+  selector: 'app-pick-list',
+  template: `
+    @for (item of items(); track item.id) {
+      <button type="button" (click)="picked.emit(item)">{{ label()(item) }}</button>
+    }
+  `,
+})
+export class PickList<T extends { id: number }> {
+  items = input.required<T[]>();
+  label = input.required<(item: T) => string>();
+  picked = output<T>();
+}
+```
+
+```html
+<!-- T is inferred as Contact; $event is typed Contact -->
+<app-pick-list [items]="contacts" [label]="nameOf" (picked)="open($event)" />
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```vue title="PickList.vue"
+<script setup lang="ts" generic="T extends { id: number }">
+defineProps<{ items: T[]; label: (item: T) => string }>();
+const emit = defineEmits<{ picked: [item: T] }>();
+</script>
+
+<template>
+  <button v-for="item in items" :key="item.id" type="button" @click="emit('picked', item)">
+    {{ label(item) }}
+  </button>
+</template>
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx title="PickList.tsx"
+type Props<T> = {
+  items: T[];
+  label: (item: T) => string;
+  onPicked: (item: T) => void;
+};
+
+export function PickList<T extends { id: number }>({ items, label, onPicked }: Props<T>) {
+  return items.map((item) => (
+    <button key={item.id} type="button" onClick={() => onPicked(item)}>
+      {label(item)}
+    </button>
+  ));
+}
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```svelte title="PickList.svelte"
+<script lang="ts" generics="T extends { id: number }">
+  let {
+    items,
+    label,
+    onpicked,
+  }: {
+    items: T[];
+    label: (item: T) => string;
+    onpicked: (item: T) => void;
+  } = $props();
+</script>
+
+{#each items as item (item.id)}
+  <button type="button" onclick={() => onpicked(item)}>{label(item)}</button>
+{/each}
+```
+
+</Fragment>
+</Compare>
+
+## Check it in CI
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```bash
+ng build   # templates are checked with strictTemplates
+```
+
+</Fragment>
+<Fragment slot="vue">
+
+```bash
+vue-tsc --noEmit
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```bash
+tsc --noEmit
+```
+
+</Fragment>
+<Fragment slot="svelte">
+
+```bash
+svelte-check
+```
+
+</Fragment>
+</Compare>
+
+This site runs `astro check`, which covers its Vue, Svelte and TypeScript files.
+
+## Mapping
+
+<MappingTable topic="typescript" />
+
+## Version notes
+
+- Angular strictly typed forms <VersionBadge since="14.0" /> · signal `input()`/`output()` fully
+  typed <VersionBadge since="19.0" />
+- Vue `generic` attribute <VersionBadge since="3.3" /> · type-only `defineProps<…>()`
+  <VersionBadge since="3.2" />
+- Svelte `lang="ts"` in markup expressions <VersionBadge since="5.0" />
+- TypeScript <VersionBadge since="6.0" /> on this site
+
+## Gotchas
+
+- **Vue: `defineProps` types must be resolvable at compile time.** Since 3.3 imported types
+  work, but conditional or computed types may not.
+- **React: `React.FC` is optional.** Typing the props parameter directly (as above) works with
+  generics; `FC` doesn't.
+- **Svelte: type expressions in markup** (like `{value as string}`) need Svelte 5 — Svelte 4 only
+  allowed TypeScript in `<script>`.
+- **Angular: generics on components are inferred** from bound inputs in templates, but you can't
+  write `<app-pick-list<Contact>>`.
+- **Editor support** comes from the official extensions: Angular Language Service, Vue (Official),
+  Svelte for VS Code. React needs nothing extra.
+
+## Further reading
+
+- [Angular: Template type checking](https://angular.dev/tools/cli/template-typecheck)
+- [Vue: Using Vue with TypeScript](https://vuejs.org/guide/typescript/overview.html)
+- [React: Using TypeScript](https://react.dev/learn/typescript)
+- [Svelte: TypeScript](https://svelte.dev/docs/svelte/typescript)

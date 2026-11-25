@@ -1,0 +1,160 @@
+---
+title: Performance
+description: 'Lazy loading, deferring, memoising and long lists in Angular, Vue, React and Svelte.'
+sidebar:
+  order: 2
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+**One line:** ship less JavaScript up front, and do less work on each update. Measure first —
+most apps are fast enough with the defaults.
+
+## Mental model
+
+1. **Load less:** split code per route (all four routers do it), and defer heavy components
+   until they're needed.
+2. **Render less:** React re-renders subtrees, so memoising matters there most. Angular (signals +
+   `OnPush`), Vue and Svelte already update only what changed — see
+   [Rendering model](/data/rendering-model/).
+3. **Long lists:** render only the visible rows (virtual scrolling).
+
+## Defer a heavy component
+
+Load a chart only when it scrolls into view.
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```html
+@defer (on viewport) {
+<app-contact-chart />
+} @placeholder {
+<p>Chart</p>
+} @loading (minimum 300ms) {
+<p>Loading chart…</p>
+}
+```
+
+The compiler splits `ContactChart` into its own chunk automatically.
+
+</Fragment>
+<Fragment slot="vue">
+
+```ts
+const ContactChart = defineAsyncComponent({
+  loader: () => import('./ContactChart.vue'),
+  loadingComponent: ChartSkeleton,
+  hydrate: hydrateOnVisible(), // SSR: hydrate when visible
+});
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx
+const ContactChart = lazy(() => import('./ContactChart'));
+
+<Suspense fallback={<p>Loading chart…</p>}>
+  <ContactChart />
+</Suspense>;
+```
+
+Loads on first render; combine with an `IntersectionObserver` to wait for the viewport.
+
+</Fragment>
+<Fragment slot="svelte">
+
+```svelte
+{#await import('./ContactChart.svelte')}
+  <p>Loading chart…</p>
+{:then { default: ContactChart }}
+  <ContactChart />
+{/await}
+```
+
+</Fragment>
+</Compare>
+
+## Skip unnecessary work
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+```ts
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush, // check only when inputs/signals change
+  …
+})
+```
+
+`computed()` already caches derived values.
+
+</Fragment>
+<Fragment slot="vue">
+
+```vue
+<!-- re-render this row only when these values change -->
+<li v-for="c in contacts" :key="c.id" v-memo="[c.name, c.favourite]">…</li>
+
+<!-- keep a component alive (and its state) when switching away -->
+<KeepAlive><component :is="tab" /></KeepAlive>
+```
+
+</Fragment>
+<Fragment slot="react">
+
+```tsx
+const Row = memo(function Row({ contact }: { contact: Contact }) { … });
+
+const sorted = useMemo(() => sortContacts(contacts), [contacts]);
+const [isPending, startTransition] = useTransition(); // keep typing responsive
+```
+
+With the React Compiler, most of this is done for you.
+
+</Fragment>
+<Fragment slot="svelte">
+
+```ts
+// Big data you replace but never mutate: skip deep proxies
+let contacts = $state.raw<Contact[]>([]);
+contacts = await listContacts(); // reassign to update
+```
+
+</Fragment>
+</Compare>
+
+## Mapping
+
+<MappingTable topic="performance" />
+
+## Version notes
+
+- Angular `@defer` <VersionBadge since="17.0" /> · `OnPush` <VersionBadge since="2.0" />
+- Vue lazy hydration strategies <VersionBadge since="3.5" /> · `v-memo` <VersionBadge since="3.2" />
+- React `lazy` / `Suspense` <VersionBadge since="16.6" /> · `useTransition`
+  <VersionBadge since="18.0" /> · React Compiler <VersionBadge since="1.0" />
+- Svelte `$state.raw` <VersionBadge since="5.0" />
+
+## Gotchas
+
+- **Measure before optimising.** Use the browser's Performance panel and each framework's
+  devtools (Angular DevTools profiler, Vue DevTools, React Profiler, Svelte DevTools).
+- **Bundle size beats render speed** for most first loads. Check what you import — a date or
+  chart library can outweigh the framework.
+- **React: `memo` with new object/function props does nothing** — the props are "different" every
+  render.
+- **Angular `@defer` only splits standalone components** that aren't referenced elsewhere in the
+  file.
+- **Long lists:** CDK `cdk-virtual-scroll-viewport`, `vue-virtual-scroller`, TanStack Virtual
+  (React, Vue, Svelte, Angular).
+
+## Further reading
+
+- [Angular: Deferrable views](https://angular.dev/guide/templates/defer) · [Runtime performance](https://angular.dev/best-practices/runtime-performance)
+- [Vue: Performance](https://vuejs.org/guide/best-practices/performance.html)
+- [React: memo](https://react.dev/reference/react/memo) · [React Compiler](https://react.dev/learn/react-compiler)
+- [Svelte: $state.raw](https://svelte.dev/docs/svelte/$state#$state.raw)
