@@ -1,0 +1,88 @@
+---
+title: 'TanStack Form (all four)'
+description: 'One form library with adapters for Angular, Vue, React and Svelte: the Contact form with a Zod schema and a server check.'
+sidebar:
+  order: 6
+---
+
+import Compare from '../../../components/Compare.astro';
+import MappingTable from '../../../components/MappingTable.astro';
+import VersionBadge from '../../../components/VersionBadge.astro';
+import { Code } from '@astrojs/starlight/components';
+import schema from '../../../shared/schema.ts?raw';
+
+import { TanStackFormDemo as NgDemo } from '../../../demos/tanstack/angular/tanstack-form';
+import VueDemo from '../../../demos/tanstack/vue/TanStackForm.vue';
+import { TanStackForm as ReactDemo } from '../../../demos/tanstack/react/TanStackForm';
+import SvelteDemo from '../../../demos/tanstack/svelte/TanStackForm.svelte';
+
+import angular0 from '../../../demos/tanstack/angular/tanstack-form.ts?raw';
+import vue0 from '../../../demos/tanstack/vue/TanStackForm.vue?raw';
+import react0 from '../../../demos/tanstack/react/TanStackForm.tsx?raw';
+import svelte0 from '../../../demos/tanstack/svelte/TanStackForm.svelte?raw';
+
+**One line:** TanStack Form is the only form library with official adapters for all four
+frameworks, so this page compares _the same library_ in each one.
+
+| Package                                                                                            | Version on this site                |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `@tanstack/angular-form` · `@tanstack/vue-form` · `@tanstack/react-form` · `@tanstack/svelte-form` | <VersionBadge since="1.0" /> (1.33) |
+| Zod (Standard Schema)                                                                              | <VersionBadge since="4.0" /> (4.6)  |
+
+## Mental model
+
+- The **form** owns the values, errors and touched state; each **field** subscribes to its slice,
+  so typing in one input doesn't re-render the others (even in React).
+- **Validators** run on `onChange`, `onBlur`, `onSubmit` (and async versions), for the whole form
+  or one field. A **Standard Schema** — Zod, Valibot, ArkType — can be passed directly.
+- The adapters only differ in how a field is rendered: a render function (React), a scoped slot
+  (Vue), a snippet (Svelte) or a directive with a template reference (Angular).
+
+The rules live in one shared Zod schema:
+
+<Code code={schema.trim()} lang="ts" title="shared/schema.ts" />
+
+## The Contact form
+
+Errors show once a field is touched. On submit, an async validator asks the server whether the
+email is free — try `ada@example.com`.
+
+<Compare
+  code={{
+    angular: [{ title: 'tanstack-form.ts', code: angular0 }],
+    vue: [{ title: 'TanStackForm.vue', code: vue0 }],
+    react: [{ title: 'TanStackForm.tsx', code: react0 }],
+    svelte: [{ title: 'TanStackForm.svelte', code: svelte0 }],
+  }}
+>
+  <NgDemo slot="angular" client:load />
+  <VueDemo slot="vue" client:load />
+  <ReactDemo slot="react" client:load />
+  <SvelteDemo slot="svelte" client:load />
+</Compare>
+
+## Version notes
+
+- TanStack Form <VersionBadge since="1.0" /> (2025) — the Angular and Svelte adapters followed
+  React and Vue; the Svelte adapter needs Svelte 5
+- Standard Schema support <VersionBadge since="1.0" /> — Zod 3.24+, Zod 4, Valibot, ArkType
+- Angular adapter requires Angular 19+
+
+## Gotchas
+
+- **Server errors:** returning `{ fields: { email: '…' } }` from an `onSubmitAsync` validator puts
+  the message on that field — no manual `setError` needed.
+- **Error objects vs strings:** schema validators produce issue objects (`{ message }`), function
+  validators return strings. The shared `fieldError()` helper handles both.
+- **React: read form state through `form.Subscribe` or `useStore`** with a selector; reading
+  `form.state` directly in render won't update.
+- **Svelte: options are a function** (`createForm(() => ({ … }))`) so they can depend on reactive
+  state.
+- **Angular: `field.api.state` isn't a signal**; the directive triggers change detection itself.
+  Use `injectStore(form, selector)` for a signal of form-level state.
+
+## Further reading
+
+- [TanStack Form](https://tanstack.com/form/latest)
+- [Standard Schema](https://standardschema.dev/)
+- [Zod](https://zod.dev/)

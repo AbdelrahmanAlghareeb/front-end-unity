@@ -1,0 +1,170 @@
+---
+title: 'Svelte: Felte, Superforms & SvelteKit forms'
+description: 'Client-side forms with Felte, and server forms with SvelteKit form actions, Superforms and remote functions.'
+sidebar:
+  order: 9
+---
+
+import { Code } from '@astrojs/starlight/components';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import FelteForm from '../../../demos/formlibs/svelte/FelteForm.svelte';
+import felte from '../../../demos/formlibs/svelte/FelteForm.svelte?raw';
+
+**One line:** in Svelte, forms usually go through **SvelteKit** — the form posts to the server and
+works without JavaScript, and JavaScript makes it smoother. Client-only libraries exist too.
+
+| Approach                               | Version                                                                                 | Runs where                                 |
+| -------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Felte                                  | <VersionBadge since="1.0" status="legacy" /> (1.3)                                      | Browser only                               |
+| SvelteKit form actions + `use:enhance` | <VersionBadge since="Kit 1.0" />                                                        | Server, enhanced in the browser            |
+| Superforms                             | <VersionBadge since="2.0" /> (3.1 for SvelteKit 3)                                      | Server + browser                           |
+| SvelteKit remote functions: `form()`   | <VersionBadge since="Kit 2.27" status="experimental" /> (still experimental in Kit 3.4) | Server + browser                           |
+| TanStack Form                          | <VersionBadge since="1.0" />                                                            | See [TanStack Form](/forms/tanstack-form/) |
+
+## Felte (client only, live)
+
+`use:form` reads values from the inputs by `name` — no bindings needed. Felte is marked legacy
+because it hasn't had a release since October 2024; it still works with Svelte 5.
+
+<Code code={felte.trim()} lang="svelte" title="FelteForm.svelte" />
+
+<div class="demo not-content">
+  <FelteForm client:only="svelte" />
+</div>
+
+The server-side approaches below need a SvelteKit app, so they're shown as code. The full
+SvelteKit Contacts app (Phase 2, batch 4) will run them.
+
+## SvelteKit form actions
+
+The form is a normal `<form method="POST">`. The action validates and returns either errors
+(`fail`) or a result; `use:enhance` submits it without a full page reload.
+
+```ts title="src/routes/contacts/new/+page.server.ts"
+import { fail } from '@sveltejs/kit';
+import { validateContact } from '$lib/validation';
+
+export const actions = {
+  default: async ({ request }) => {
+    const data = await request.formData();
+    const values = {
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      phone: String(data.get('phone') ?? ''),
+    };
+    const errors = validateContact(values);
+    if (Object.keys(errors).length) return fail(400, { values, errors });
+    if (await db.emailTaken(values.email)) {
+      return fail(409, { values, errors: { email: 'This email is already in your contacts' } });
+    }
+    return { saved: await db.contacts.create(values) };
+  },
+};
+```
+
+```svelte title="src/routes/contacts/new/+page.svelte"
+<script lang="ts">
+  import { enhance } from '$app/forms';
+  let { form } = $props(); // what the action returned
+</script>
+
+<form method="POST" use:enhance>
+  <input name="name" value={form?.values?.name ?? ''} aria-invalid={!!form?.errors?.name} />
+  {#if form?.errors?.name}<p class="error">{form.errors.name}</p>{/if}
+  <!-- … email, phone … -->
+  <button>Save contact</button>
+</form>
+{#if form?.saved}<p>Saved {form.saved.name}</p>{/if}
+```
+
+## Superforms
+
+Superforms wraps form actions: one schema validates on the server **and** in the browser, and
+`superForm()` gives you stores for values, errors and submit state.
+
+```ts title="src/routes/contacts/new/+page.server.ts"
+import { fail } from '@sveltejs/kit';
+import { superValidate, setError } from 'sveltekit-superforms';
+import { zod } from 'sveltekit-superforms/adapters';
+import { contactSchema } from '$lib/schema';
+
+export const load = async () => ({ form: await superValidate(zod(contactSchema)) });
+
+export const actions = {
+  default: async ({ request }) => {
+    const form = await superValidate(request, zod(contactSchema));
+    if (!form.valid) return fail(400, { form });
+    if (await db.emailTaken(form.data.email)) {
+      return setError(form, 'email', 'This email is already in your contacts');
+    }
+    await db.contacts.create(form.data);
+    return { form };
+  },
+};
+```
+
+```svelte title="src/routes/contacts/new/+page.svelte"
+<script lang="ts">
+  import { superForm } from 'sveltekit-superforms';
+  let { data } = $props();
+  const { form, errors, enhance, submitting } = superForm(data.form);
+</script>
+
+<form method="POST" use:enhance>
+  <input name="name" bind:value={$form.name} aria-invalid={!!$errors.name} />
+  {#if $errors.name}<p class="error">{$errors.name}</p>{/if}
+  <!-- … -->
+  <button disabled={$submitting}>Save contact</button>
+</form>
+```
+
+## Remote functions (experimental)
+
+A `form()` remote function is called like an action but defined in a `.remote.ts` file and
+imported into the component. It needs `kit.experimental.remoteFunctions: true`.
+
+```ts title="src/lib/contacts.remote.ts"
+import { invalid } from '@sveltejs/kit';
+import { form } from '$app/server';
+import { contactSchema } from '$lib/schema';
+
+export const createContact = form(contactSchema, async (data, issue) => {
+  if (await db.emailTaken(data.email))
+    invalid(issue.email('This email is already in your contacts'));
+  return db.contacts.create(data);
+});
+```
+
+```svelte title="src/routes/contacts/new/+page.svelte"
+<script lang="ts">
+  import { createContact } from '$lib/contacts.remote';
+</script>
+
+<form {...createContact}>
+  <input {...createContact.fields.name.as('text')} />
+  {#each createContact.fields.name.issues() ?? [] as issue}<p class="error">
+      {issue.message}
+    </p>{/each}
+  <!-- … -->
+  <button disabled={createContact.pending > 0}>Save contact</button>
+</form>
+{#if createContact.result}<p>Saved {createContact.result.name}</p>{/if}
+```
+
+## Gotchas
+
+- **Form actions work without JavaScript** — test with JS disabled; `use:enhance` is an upgrade.
+- **Form actions only exist in `+page.server.ts`**, not in `+layout.server.ts` or `+page.ts`.
+- **Checkbox values:** an unchecked checkbox sends nothing; a checked one sends `'on'`. Superforms
+  and remote functions coerce this using the schema (booleans must be optional in remote-function
+  schemas).
+- **Superforms 3 is for SvelteKit 3**; Superforms 2 targets SvelteKit 2.
+- **Remote functions are experimental** — the API may change between minor releases.
+
+## Further reading
+
+- [SvelteKit: Form actions](https://svelte.dev/docs/kit/form-actions)
+- [SvelteKit: Remote functions](https://svelte.dev/docs/kit/remote-functions)
+- [Superforms](https://superforms.rocks/)
+- [Felte](https://felte.dev/)

@@ -258,8 +258,9 @@ front-end-unity/
 - **Batch 2 — done:** routing, HTTP & data fetching (live), rendering model (live), TypeScript,
   performance, testing, SSR & meta-frameworks. Routing/SSR/TS/performance/testing are code
   comparisons; the testing snippets are not run yet (planned test setup in Phase 3).
-- **Batch 3:** form-library pages (VeeValidate, FormKit, React Hook Form, Formik, TanStack Form,
-  Superforms, Felte) and SvelteKit form actions / remote functions.
+- **Batch 3 — done:** TanStack Form in all four (live), Vue VeeValidate & FormKit (live), React
+  Hook Form & Formik (live), Svelte Felte (live) plus SvelteKit form actions, Superforms and
+  remote functions (code; they need a SvelteKit app).
 - **Batch 4:** the four full Contacts apps in `apps/` (needed for routing/SSR/SvelteKit demos via
   StackBlitz).
 

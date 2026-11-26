@@ -1,0 +1,74 @@
+---
+title: 'Vue: VeeValidate & FormKit'
+description: 'The Contact form with VeeValidate (composable validation) and FormKit (form components).'
+sidebar:
+  order: 7
+---
+
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import VeeValidateForm from '../../../demos/formlibs/vue/VeeValidateForm.vue';
+import FormKitForm from '../../../demos/formlibs/vue/FormKitForm.vue';
+
+import vee from '../../../demos/formlibs/vue/VeeValidateForm.vue?raw';
+import formkit from '../../../demos/formlibs/vue/FormKitForm.vue?raw';
+
+**One line:** two very different libraries. **VeeValidate** adds validation and form state to
+your own inputs; **FormKit** gives you ready-made inputs with labels, validation and messages.
+
+| Library       | Version                             | Style                                                     |
+| ------------- | ----------------------------------- | --------------------------------------------------------- |
+| VeeValidate   | <VersionBadge since="4.0" /> (4.15) | Composables (`useForm`, `defineField`) around your markup |
+| FormKit       | <VersionBadge since="1.0" /> (2.10) | One `<FormKit>` component per input, rules as strings     |
+| TanStack Form | <VersionBadge since="1.0" />        | See [TanStack Form](/forms/tanstack-form/)                |
+
+<Tabs>
+<TabItem label="VeeValidate">
+
+<Code code={vee.trim()} lang="vue" title="VeeValidateForm.vue" />
+
+<div class="demo not-content">
+  <VeeValidateForm client:only="vue" />
+</div>
+
+</TabItem>
+<TabItem label="FormKit">
+
+<Code code={formkit.trim()} lang="vue" title="FormKitForm.vue" />
+
+<div class="demo not-content">
+  <FormKitForm client:only="vue" />
+</div>
+
+FormKit needs its plugin installed once: `app.use(plugin, defaultConfig())`. This site does it in
+`src/vue-app.ts`.
+
+</TabItem>
+</Tabs>
+
+Try `ada@example.com` to see a server error land on the email field.
+
+## Version notes
+
+- VeeValidate `defineField` <VersionBadge since="4.12" /> replaces `useField` for simple inputs
+- VeeValidate schema adapters: `@vee-validate/zod` supports **Zod 3 only** — this site uses Zod 4,
+  so the demo uses VeeValidate's own rule functions instead
+- FormKit <VersionBadge since="1.0" /> · the `defaultConfig` plugin is required
+
+## Gotchas
+
+- **VeeValidate: `handleSubmit` validates first** and only calls your function when the form is
+  valid; `isSubmitting` follows the returned promise.
+- **VeeValidate + Zod 4:** until the adapter supports it, use rule functions, Yup, or Valibot via
+  its own adapter — check the adapter's `peerDependencies`.
+- **FormKit renders its own markup** (wrappers, labels, messages). Style it with a theme
+  (`@formkit/themes`) or your own CSS for its `formkit-*` classes.
+- **FormKit validation strings** like `required|length:2` are short but untyped; typos fail at
+  runtime. Rule arguments are split on commas, so a regex like `{7,}` breaks inside a string —
+  use the array form `[['matches', /regex/]]` (as the demo does for the phone).
+
+## Further reading
+
+- [VeeValidate](https://vee-validate.logaretm.com/v4/)
+- [FormKit](https://formkit.com/)

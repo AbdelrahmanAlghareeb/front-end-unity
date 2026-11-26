@@ -1,0 +1,74 @@
+---
+title: 'React: React Hook Form & Formik'
+description: 'The Contact form with React Hook Form (uncontrolled, Zod resolver) and Formik (controlled, component-based).'
+sidebar:
+  order: 8
+---
+
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import VersionBadge from '../../../components/VersionBadge.astro';
+
+import { HookFormForm } from '../../../demos/formlibs/react/HookFormForm';
+import { FormikForm } from '../../../demos/formlibs/react/FormikForm';
+
+import rhf from '../../../demos/formlibs/react/HookFormForm.tsx?raw';
+import formik from '../../../demos/formlibs/react/FormikForm.tsx?raw';
+
+**One line:** React has no built-in validation or form state, so most larger React apps use a
+library. **React Hook Form** is today's default; **Formik** is the one you'll meet in older code.
+
+| Library         | Version                                            | How values are kept                                      |
+| --------------- | -------------------------------------------------- | -------------------------------------------------------- |
+| React Hook Form | <VersionBadge since="7.0" /> (7.92)                | In the DOM (uncontrolled) — few re-renders               |
+| Formik          | <VersionBadge since="2.0" status="legacy" /> (2.4) | In React state (controlled) — re-renders on every change |
+| TanStack Form   | <VersionBadge since="1.0" />                       | See [TanStack Form](/forms/tanstack-form/)               |
+
+Formik is marked legacy here because it gets little development (last release 2025); it still
+works with React 19.
+
+<Tabs>
+<TabItem label="React Hook Form">
+
+<Code code={rhf.trim()} lang="tsx" title="HookFormForm.tsx" />
+
+<div class="demo not-content">
+  <HookFormForm client:only="react" />
+</div>
+
+</TabItem>
+<TabItem label="Formik">
+
+<Code code={formik.trim()} lang="tsx" title="FormikForm.tsx" />
+
+<div class="demo not-content">
+  <FormikForm client:only="react" />
+</div>
+
+</TabItem>
+</Tabs>
+
+Try `ada@example.com` to see a server error land on the email field.
+
+## Version notes
+
+- React Hook Form <VersionBadge since="7.0" /> · `@hookform/resolvers` 7.0 (on this site) accepts
+  Zod 3.25+ and Zod 4 via `zodResolver`, or any Standard Schema via `standardSchemaResolver`
+- Formik <VersionBadge since="2.0" /> — schema validation is built for Yup; Zod needs a third-party
+  adapter, so the demo uses a `validate` function
+- React 19 form actions work alongside both — see [Uncontrolled & actions](/forms/react-uncontrolled-and-actions/)
+
+## Gotchas
+
+- **React Hook Form: `register()` returns props to spread**, including a `ref`. Custom components
+  must forward it, or use `<Controller>` / `useController`.
+- **React Hook Form: `mode`** decides when validation runs (`onSubmit` by default; the demo uses
+  `onTouched`).
+- **React Hook Form: `reset()` with no arguments** goes back to `defaultValues`.
+- **Formik: `<Field>` and `<ErrorMessage>` read from context**, so they must be inside `<Formik>`.
+- **Formik re-renders the whole form on every keystroke** — noticeable on large forms.
+
+## Further reading
+
+- [React Hook Form](https://react-hook-form.com/)
+- [Hook Form resolvers](https://github.com/react-hook-form/resolvers)
+- [Formik](https://formik.org/)

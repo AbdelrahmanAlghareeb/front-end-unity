@@ -21,7 +21,7 @@ export type ContactDraft = Omit<Contact, 'id'>;
 /** What the form demos send: tags are optional (the forms MVP has no tag input). */
 export type ContactInput = Omit<ContactDraft, 'tags'> & { tags?: string[] };
 
-export const roles: Role[] = ['friend', 'family', 'work', 'other'];
+export const roles = ['friend', 'family', 'work', 'other'] as const satisfies readonly Role[];
 
 export const emptyContact = (): ContactInput => ({
   name: '',
