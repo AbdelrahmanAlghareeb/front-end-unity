@@ -4,3 +4,7 @@ dist/
 .angular/
 .DS_Store
 *.log
+.svelte-kit/
+.angular/
+apps/*/dist/
+apps/*/build/

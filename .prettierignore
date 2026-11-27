@@ -3,3 +3,10 @@ dist
 node_modules
 package-lock.json
 public/mockServiceWorker.js
+src/content/**/*.mdx
+apps/*/.svelte-kit
+apps/*/.angular
+apps/*/dist
+apps/*/build
+apps/shared/public
+apps/angular/public

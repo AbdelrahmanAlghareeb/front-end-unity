@@ -1,0 +1,148 @@
+---
+title: Contacts apps
+description: The same Contacts app built four times — Angular, Vue, React and SvelteKit — with routing, a guard, forms, global state and a lazy page.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+import Compare from '../../components/Compare.astro';
+
+The concept pages show one slice at a time. These four apps put the slices together: the
+**same Contacts app** with the same features, built the way each framework recommends. They live
+in `apps/` in this repository.
+
+## What each app does
+
+| Feature | Concept it uses |
+|---|---|
+| Contact list with search kept in the URL (`?q=`) | [Routing](/architecture/routing/), [HTTP](/architecture/http/) |
+| ★ toggle per contact, favourites count in the header | [Global state](/architecture/global-state/) / data reloading |
+| Detail page `/contacts/:id` with delete, and a 404 for unknown ids | Route parameters, error handling |
+| Add page `/contacts/new` behind a **Sign in** guard | Guards, [forms](/forms/overview/), server errors (try `ada@example.com`) |
+| `/settings` loaded only when visited, with a "compact list" switch | Lazy loading, shared UI state |
+| Unknown URLs show "Page not found" | Catch-all route |
+
+Data comes from an in-memory database (`apps/shared/db.ts`). The Angular, Vue and React apps
+reach it through a mock REST API in the browser (MSW); the SvelteKit app uses it directly on its
+server in `load` functions and form actions — and its forms work with JavaScript turned off.
+Data resets when you reload (or restart the SvelteKit server).
+
+## Run them
+
+From the repository root, after `npm install`:
+
+| App | Command | URL |
+|---|---|---|
+| Angular 22 | `npm run app:angular` | http://localhost:4201 |
+| Vue 3.5 | `npm run app:vue` | http://localhost:5174 |
+| React 19 | `npm run app:react` | http://localhost:5175 |
+| SvelteKit 3 | `npm run app:svelte` | http://localhost:5176 |
+
+## How they're built
+
+<Compare demo={false}>
+<Fragment slot="angular">
+
+- **Angular CLI** project, standalone components, **zoneless** (no zone.js)
+- Router with `withComponentInputBinding()` — `:id` and `?q` arrive as `input()`s
+- Functional `CanActivateFn` guard, `loadComponent` for settings
+- `httpResource()` for loading, **signal forms** with `submit()` for the add form
+- State in `providedIn: 'root'` services with signals
+
+<FileTree>
+- apps/angular/src/app/
+  - app.routes.ts routes + guard
+  - app.config.ts providers
+  - session.ts sign-in + settings
+  - favourites.ts header count
+  - pages/
+    - contact-list.ts
+    - contact-detail.ts
+    - contact-new.ts signal forms
+    - settings.ts lazy
+</FileTree>
+
+</Fragment>
+<Fragment slot="vue">
+
+- **Vite** + **Vue Router 5** + **Pinia**
+- `beforeEach` guard reading `meta.requiresAuth`, `props: true` for `:id`
+- Search bound to the URL through a writable `computed`
+- Fetching in `watch` with an `AbortController`
+- `v-model` form with shared validation rules
+
+<FileTree>
+- apps/vue/src/
+  - router.ts routes + guard
+  - stores/
+    - session.ts
+    - favourites.ts
+  - views/
+    - ContactList.vue
+    - ContactDetail.vue
+    - ContactNew.vue
+    - Settings.vue lazy
+</FileTree>
+
+</Fragment>
+<Fragment slot="react">
+
+- **Vite** + **React Router 8** in data mode
+- `loader`s fetch before render, `action`s handle posts; the root loader re-runs after every
+  action, so the header count stays current
+- Guard = a loader that throws `redirect()`
+- `useFetcher` for the ★ toggle with an optimistic value
+- `<Form method="post">` add form; settings via route `lazy`
+- Sign-in and settings in a **Zustand** store
+
+<FileTree>
+- apps/react/src/
+  - router.tsx routes
+  - session.ts Zustand store
+  - routes/
+    - root.tsx layout + count
+    - contact-list.tsx
+    - contact-detail.tsx
+    - contact-new.tsx loader guard + action
+    - settings.tsx lazy
+</FileTree>
+
+</Fragment>
+<Fragment slot="svelte">
+
+- **SvelteKit 3** with `adapter-node` (config in the `sveltekit()` Vite plugin)
+- `+page.server.ts` `load` functions and **form actions** with `use:enhance`
+- Sign-in kept in a cookie; the guard is a `load` that calls `redirect()`
+- Search is a GET form — no client code needed
+- Settings state in a `.svelte.ts` module
+
+<FileTree>
+- apps/svelte/src/
+  - lib/
+    - server/
+      - db.ts server only
+    - settings.svelte.ts
+  - routes/
+    - +layout.server.ts count + sign-in
+    - +layout.svelte
+    - +page.server.ts list + ★ action
+    - contacts/
+      - new/
+        - +page.server.ts guard + action
+      - [id]/
+        - +page.server.ts load + delete
+    - settings/
+    - session/
+      - +page.server.ts sign-in action
+</FileTree>
+
+</Fragment>
+</Compare>
+
+## Notes
+
+- **One `node_modules`.** The apps use the root's dependencies; each `apps/*/package.json` lists
+  what that app needs on its own, if you copy it out.
+- **React Router: create the router after the mock API starts.** A data router starts its loaders
+  as soon as it's created, so `main.tsx` calls `createAppRouter()` after `startMockApi()`.
+- **SvelteKit 3 changes** you'll see here: config in `vite.config.ts` instead of
+  `svelte.config.js`, `#lib` instead of `$lib`, and `tsconfig.json` extending `$app/tsconfig`.

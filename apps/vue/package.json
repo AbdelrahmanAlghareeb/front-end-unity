@@ -1,0 +1,21 @@
+{
+  "name": "contacts-vue",
+  "private": true,
+  "type": "module",
+  "description": "Contacts app — Vue 3.5 + Vue Router 5 + Pinia. Runs from the repo root: npm run app:vue",
+  "scripts": {
+    "dev": "vite --port 5174",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "vue-router": "^5.5.0",
+    "pinia": "^4.1.0",
+    "msw": "^3.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "vite": "^8.4.0",
+    "typescript": "^6.0.0"
+  }
+}

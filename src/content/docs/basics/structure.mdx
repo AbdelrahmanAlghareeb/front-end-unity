@@ -74,35 +74,72 @@ npm run dev              # http://localhost:5173
 <Fragment slot="angular">
 
 <FileTree>
-  - angular.json the CLI's project config - package.json - tsconfig.json - public/ static files -
-  src/ - index.html - main.ts **starts the app** - styles.css global styles - app/ - app.ts **root
-  component** - app.html - app.css - app.config.ts app-wide providers - app.routes.ts
+- angular.json the CLI's project config
+- package.json
+- tsconfig.json
+- public/ static files
+- src/
+  - index.html
+  - main.ts **starts the app**
+  - styles.css global styles
+  - app/
+    - app.ts **root component**
+    - app.html
+    - app.css
+    - app.config.ts app-wide providers
+    - app.routes.ts
 </FileTree>
 
 </Fragment>
 <Fragment slot="vue">
 
 <FileTree>
-  - index.html - vite.config.ts - package.json - public/ - src/ - main.ts **starts the app** -
-  App.vue **root component** - components/ - views/ pages used by the router - router/ - index.ts -
-  stores/ Pinia stores - assets/
+- index.html
+- vite.config.ts
+- package.json
+- public/
+- src/
+  - main.ts **starts the app**
+  - App.vue **root component**
+  - components/
+  - views/ pages used by the router
+  - router/
+    - index.ts
+  - stores/ Pinia stores
+  - assets/
 </FileTree>
 
 </Fragment>
 <Fragment slot="react">
 
 <FileTree>
-  - index.html - vite.config.ts - package.json - eslint.config.js - public/ - src/ - main.tsx
-  **starts the app** - App.tsx **root component** - App.css - index.css - assets/
+- index.html
+- vite.config.ts
+- package.json
+- eslint.config.js
+- public/
+- src/
+  - main.tsx **starts the app**
+  - App.tsx **root component**
+  - App.css
+  - index.css
+  - assets/
 </FileTree>
 
 </Fragment>
 <Fragment slot="svelte">
 
 <FileTree>
-  - svelte.config.js - vite.config.ts - package.json - static/ static files - src/ - app.html page
-  shell - app.d.ts - lib/ shared code, imported as `$lib` - routes/ - +layout.svelte **root layout**
-  - +page.svelte **the `/` page**
+- vite.config.ts SvelteKit options go in the `sveltekit()` plugin
+- package.json `imports` maps `#lib` to `src/lib`
+- static/ static files
+- src/
+  - app.html page shell
+  - app.d.ts
+  - lib/ shared code, imported as `#lib/…`
+  - routes/
+    - +layout.svelte **root layout**
+    - +page.svelte **the `/` page**
 </FileTree>
 
 </Fragment>
@@ -193,6 +230,9 @@ Without SvelteKit (plain Vite), the entry looks like Vue's:
   `app.ts` and class `App`, not `app.component.ts` and `AppComponent`. Older tutorials use the suffix.
 - **React StrictMode** runs components and effects twice in development on purpose. Logs appear
   twice; production runs them once.
+- **SvelteKit 3 has no `svelte.config.js`.** Options (adapter, aliases, experimental flags) go in
+  `sveltekit({ … })` in `vite.config.ts`, and `$lib` became `#lib` (a standard `package.json`
+  `imports` entry). Older tutorials use both.
 - **SvelteKit routing is the folder structure.** `src/routes/contacts/[id]/+page.svelte` is the
   `/contacts/:id` page. There is no route config file.
 - **`index.html` location:** Vite projects keep it at the root; Angular keeps it in `src/`.

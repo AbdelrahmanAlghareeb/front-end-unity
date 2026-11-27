@@ -52,7 +52,13 @@ export default defineConfig({
         { label: 'Forms', items: [{ autogenerate: { directory: 'forms' } }] },
         { label: 'App architecture', items: [{ autogenerate: { directory: 'architecture' } }] },
         { label: 'Beyond', items: [{ autogenerate: { directory: 'beyond' } }] },
-        { label: 'Reference', items: [{ label: 'Cheat sheet', link: '/cheat-sheet/' }] },
+        {
+          label: 'Reference',
+          items: [
+            { label: 'Cheat sheet', link: '/cheat-sheet/' },
+            { label: 'Contacts apps', link: '/apps/' },
+          ],
+        },
       ],
     }),
     react({ include: [/\/demos\/.*\/react\/.*\.tsx$/] }),

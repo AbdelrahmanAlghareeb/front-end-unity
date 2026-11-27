@@ -27,7 +27,7 @@ export const mappings = {
       angular: '`angular.json`',
       vue: '`vite.config.ts`',
       react: '`vite.config.ts`',
-      svelte: '`svelte.config.js` + `vite.config.ts`',
+      svelte: '`vite.config.ts` (`sveltekit({ … })` options; `svelte.config.js` before Kit 3)',
     },
     {
       concept: 'Entry point',

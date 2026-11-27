@@ -12,6 +12,30 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["astro", "preview", "--port", "4323"],
       "port": 4323
+    },
+    {
+      "name": "app-angular",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "app:angular"],
+      "port": 4201
+    },
+    {
+      "name": "app-vue",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "app:vue"],
+      "port": 5174
+    },
+    {
+      "name": "app-react",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "app:react"],
+      "port": 5175
+    },
+    {
+      "name": "app-svelte",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "app:svelte"],
+      "port": 5176
     }
   ]
 }

@@ -13,6 +13,17 @@ npm run check      # type check
 npm run format     # prettier
 ```
 
+## Contacts apps
+
+The same Contacts app in each framework, in `apps/` (see the site's "Contacts apps" page):
+
+```bash
+npm run app:angular   # http://localhost:4201
+npm run app:vue       # http://localhost:5174
+npm run app:react     # http://localhost:5175
+npm run app:svelte    # http://localhost:5176
+```
+
 ## Where things live
 
 | Path                               | What                                                |

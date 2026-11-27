@@ -9,7 +9,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "app:angular": "cd apps/angular && ng serve --port 4201",
+    "app:vue": "cd apps/vue && vite --port 5174",
+    "app:react": "cd apps/react && vite --port 5175",
+    "app:svelte": "cd apps/svelte && vite dev --port 5176"
   },
   "dependencies": {
     "@analogjs/astro-angular": "^2.9.7",
@@ -49,14 +53,24 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@angular/cli": "^22.3.0",
+    "@angular/router": "^22.3.0",
     "@astrojs/check": "^0.9.12",
+    "@sveltejs/adapter-node": "^6.0.6",
+    "@sveltejs/kit": "^3.4.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
     "msw": "^3.0.7",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-svelte": "^4.2.0",
-    "typescript": "^6.0.3"
+    "react-router": "^8.5.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vue-router": "^5.5.2"
   },
   "msw": {
     "workerDirectory": [

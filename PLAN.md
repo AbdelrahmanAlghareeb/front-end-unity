@@ -261,8 +261,9 @@ front-end-unity/
 - **Batch 3 — done:** TanStack Form in all four (live), Vue VeeValidate & FormKit (live), React
   Hook Form & Formik (live), Svelte Felte (live) plus SvelteKit form actions, Superforms and
   remote functions (code; they need a SvelteKit app).
-- **Batch 4:** the four full Contacts apps in `apps/` (needed for routing/SSR/SvelteKit demos via
-  StackBlitz).
+- **Batch 4 — done:** four full Contacts apps in `apps/` (Angular 22 zoneless + signal forms,
+  Vue Router 5 + Pinia, React Router 8 data mode + Zustand, SvelteKit 3 form actions), run with
+  `npm run app:<framework>`; described on the site's "Contacts apps" page.
 
 **Phase 3 — Polish**
 

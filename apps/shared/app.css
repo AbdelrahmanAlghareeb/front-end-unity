@@ -1,0 +1,156 @@
+/* Minimal shared styles so the four apps look alike. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #1f2433;
+  --muted: #667085;
+  --line: #d0d5dd;
+  --accent: #6d4aff;
+  --error: #d92d20;
+  --card: #f6f7f9;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161f;
+    --fg: #e8eaf0;
+    --muted: #98a2b3;
+    --line: #3a4050;
+    --card: #1d2130;
+    --accent: #a48bff;
+    --error: #f97066;
+  }
+}
+body {
+  margin: 0;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+header nav {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+}
+header .brand {
+  font-weight: 700;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+a {
+  color: var(--accent);
+}
+a.active,
+a[aria-current='page'] {
+  font-weight: 700;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+  cursor: pointer;
+}
+button[type='submit'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button:disabled {
+  opacity: 0.5;
+}
+input:not([type='checkbox']),
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--bg);
+}
+[aria-invalid='true'] {
+  border-color: var(--error) !important;
+}
+form {
+  display: grid;
+  gap: 0.8rem;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+.field label {
+  font-weight: 600;
+}
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.85rem;
+}
+.muted {
+  color: var(--muted);
+}
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  background: var(--card);
+  border-radius: 0.5rem;
+}
+.list.compact {
+  gap: 0.15rem;
+}
+.list.compact li {
+  padding: 0.25rem 0.6rem;
+}
+.list li a {
+  flex: 1;
+}
+.star {
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  padding: 0 0.2rem;
+}
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+}
+dt {
+  color: var(--muted);
+}

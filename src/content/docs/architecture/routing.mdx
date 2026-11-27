@@ -12,9 +12,10 @@ import VersionBadge from '../../../components/VersionBadge.astro';
 **One line:** a router maps URLs to components, keeps the browser history in sync and lets you
 load each page's code and data only when it's visited.
 
-These examples cover the Contacts app's routes: a list at `/`, a detail page at `/contacts/:id`
-that needs a logged-in user, a lazily loaded `/settings` page and a 404. Routing needs a full
-app, so this page shows code only — the complete Contacts apps (Phase 2, batch 4) will run it.
+These examples cover the Contacts app's routes: a list at `/`, a detail page at
+`/contacts/:id`, a guard for signed-in users, a lazily loaded `/settings` page and a 404.
+Routing needs a full app, so this page shows code only — the four [Contacts apps](/apps/) run
+the same routes for real (their guard protects `/contacts/new`).
 
 ## Mental model
 
