@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { ContactDirectory as NgDemo } from '../../../demos/templating/angular/contact-directory';
 import VueDemo from '../../../demos/templating/vue/ContactDirectory.vue';
@@ -73,6 +74,10 @@ for an empty list.
 - **Svelte: `{#each}` without a key** reuses DOM nodes by position, like using the index as a key.
 - **Hidden vs removed:** these all _remove_ elements. To keep them in the DOM and hide them, use
   `[hidden]` / `v-show` / `hidden={…}` / `hidden={…}`.
+
+## Check yourself
+
+<Quiz topic="templating" />
 
 ## Further reading
 

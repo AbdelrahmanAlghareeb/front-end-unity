@@ -7,6 +7,7 @@ sidebar:
 
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 **One line:** a form keeps input values somewhere, checks them, and submits them. The frameworks
 differ in **where the values live** — in your state, in a form model, or in the DOM.
@@ -88,3 +89,7 @@ to a fake API; try `ada@example.com` to get a server-side "email already used" e
 - **React:** **form actions** + `useActionState` for submit logic; controlled inputs when the UI must
   react to every keystroke; React Hook Form for large forms.
 - **Svelte:** runes + `bind:` in components; **SvelteKit form actions** when a server is involved.
+
+## Check yourself
+
+<Quiz topic="forms" />

@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { DebouncedSearch as NgDemo } from '../../../demos/reuse/angular/debounced-search';
 import VueDemo from '../../../demos/reuse/vue/DebouncedSearch.vue';
@@ -99,6 +100,10 @@ For behaviour attached to an element (autofocus, click-outside, tooltips):
   `new Debounced(() => query)` lets the class track it.
 - **Angular: services vs functions.** A function is simplest; use a service when you want DI —
   sharing one instance or swapping it in tests.
+
+## Check yourself
+
+<Quiz topic="reuse" />
 
 ## Further reading
 

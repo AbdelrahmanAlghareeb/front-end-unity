@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { AccentDemo as NgDemo } from '../../../demos/context/angular/accent';
 import VueDemo from '../../../demos/context/vue/AccentDemo.vue';
@@ -89,6 +90,10 @@ reads the colour directly.
   mutate its properties; replacing the object won't reach children that already read it.
 - **Context must be set during component setup** in Vue and Svelte — not in an event handler or
   after an `await`.
+
+## Check yourself
+
+<Quiz topic="context" />
 
 ## Further reading
 

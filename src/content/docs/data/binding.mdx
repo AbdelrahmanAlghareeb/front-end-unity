@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { ContactSearch as NgSearch } from '../../../demos/binding/angular/contact-search';
 import VueSearch from '../../../demos/binding/vue/ContactSearch.vue';
@@ -74,6 +75,10 @@ Every kind of binding in one small feature: type to filter the contacts list.
   differently: the first passes the event, the second doesn't.
 - **Angular: calling functions in templates** (`{{ total() }}`) is cheap with signals, but a plain
   method runs on every change detection pass — prefer `computed()`.
+
+## Check yourself
+
+<Quiz topic="binding" />
 
 ## Further reading
 

@@ -9,6 +9,7 @@ import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
 import LifecycleTimeline from '../../../components/LifecycleTimeline.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { LifecycleDemo as NgDemo } from '../../../demos/lifecycle/angular/lifecycle-demo';
 import VueDemo from '../../../demos/lifecycle/vue/LifecycleDemo.vue';
@@ -104,6 +105,10 @@ the browser, so you see the client-side order.
   browser-only code.
 - **Don't fetch data in an effect if you can avoid it** — routers and data libraries (or
   `httpResource`, SvelteKit `load`) handle races and caching for you. See the HTTP page.
+
+## Check yourself
+
+<Quiz topic="lifecycle" />
 
 ## Further reading
 

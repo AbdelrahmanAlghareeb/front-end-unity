@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { ContactLookup as NgDemo } from '../../../demos/http/angular/contact-lookup';
 import VueDemo from '../../../demos/http/vue/ContactLookup.vue';
@@ -142,6 +143,10 @@ The page reads it as `let { data } = $props()`.
   is client-only; in SvelteKit, use `load` for data the page needs on first paint.
 - **Don't put server data in a global store** just to share it. A query cache (TanStack,
   Pinia Colada, `resource`, SvelteKit `load`) already dedupes and refreshes it.
+
+## Check yourself
+
+<Quiz topic="http" />
 
 ## Further reading
 

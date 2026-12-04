@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 **One line:** a router maps URLs to components, keeps the browser history in sync and lets you
 load each page's code and data only when it's visited.
@@ -301,6 +302,10 @@ export const load = ({ locals }) => {
 - **SvelteKit: `redirect()` and `error()` throw** — no `throw` keyword needed, and don't wrap them
   in `try/catch`.
 - **Guards in the browser are UX, not security.** Check permissions again on the server.
+
+## Check yourself
+
+<Quiz topic="routing" />
 
 ## Further reading
 

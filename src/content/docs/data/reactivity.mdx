@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { Favourites as NgDemo } from '../../../demos/reactivity/angular/favourites';
 import VueDemo from '../../../demos/reactivity/vue/Favourites.vue';
@@ -79,6 +80,10 @@ Toggle stars and add contacts. The count and the sorted first names are derived.
   (`structuredClone`, `postMessage`, some libraries). Use `$state.raw` for big data you only replace.
 - **Derived values must not have side effects.** No fetching or setting state inside `computed`,
   `useMemo` or `$derived` — that's what effects are for.
+
+## Check yourself
+
+<Quiz topic="reactivity" />
 
 ## Further reading
 

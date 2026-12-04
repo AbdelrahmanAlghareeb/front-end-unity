@@ -272,8 +272,9 @@ front-end-unity/
   pass after contrast and focus fixes), keyboard-accessible framework tabs; lifecycle timeline
   and rendering-model diagrams; share image, Open Graph/Twitter tags, optional `SITE_URL` for
   canonical links and sitemap; CI runs all of it.
-- **Open:** StackBlitz buttons (need the repo on GitHub), quizzes, Lighthouse run on a deployed
-  URL.
+- **Done:** "Check yourself" quizzes (3 questions) on 20 concept pages, accessible radio groups,
+  covered by axe and a Playwright test.
+- **Open:** StackBlitz buttons (need the repo on GitHub), Lighthouse run on a deployed URL.
 
 **Phase 4 — Maintenance**
 

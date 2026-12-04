@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { NoteAutosave as NgDemo } from '../../../demos/effects/angular/note-autosave';
 import VueDemo from '../../../demos/effects/vue/NoteAutosave.vue';
@@ -76,6 +77,10 @@ re-runs the effect, and the cleanup cancels the previous timer. Reload the page 
   depending on it.
 - **Effects don't run on the server** (SSR) in any of the four — `localStorage` is safe there. These
   demos render only in the browser because they read `localStorage` during setup.
+
+## Check yourself
+
+<Quiz topic="effects" />
 
 ## Further reading
 

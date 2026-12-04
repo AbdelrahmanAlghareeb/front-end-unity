@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import { seedContacts } from '../../../shared/contacts';
+import Quiz from '../../../components/Quiz.astro';
 
 import { ContactCard as NgCard } from '../../../demos/anatomy/angular/contact-card';
 import VueCard from '../../../demos/anatomy/vue/ContactCard.vue';
@@ -71,6 +72,10 @@ A card that receives a contact, keeps its own "favourite" state and tells the pa
   `const { contact } = defineProps()` stays reactive.
 - **Styles:** Angular, Vue (`scoped`) and Svelte scope styles to the component. Plain CSS in React
   is global; use CSS Modules (as above) to scope it.
+
+## Check yourself
+
+<Quiz topic="anatomy" />
 
 ## Further reading
 

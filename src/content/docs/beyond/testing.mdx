@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 **One line:** render a component, act like a user, check what the user would see. All four now
 use **Vitest** as the default test runner.
@@ -135,6 +136,10 @@ it('filters contacts by name', async () => {
 - **Angular without zone.js:** use `await fixture.whenStable()` rather than `fixture.detectChanges()`
   so tests behave like the app.
 - **Snapshot tests break on every markup change.** Prefer assertions on what the user sees.
+
+## Check yourself
+
+<Quiz topic="testing" />
 
 ## Further reading
 

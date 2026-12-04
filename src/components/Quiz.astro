@@ -1,0 +1,165 @@
+---
+/**
+ * "Check yourself" quiz at the end of a concept page. Questions live in
+ * src/data/quizzes.ts. Plain HTML radio groups (fieldset + legend), so it
+ * works with a keyboard and screen readers; a little script marks answers.
+ */
+import { quizzes } from '../data/quizzes';
+
+interface Props {
+  topic: keyof typeof quizzes;
+}
+
+// Rotate each question's options by a fixed, question-dependent amount, so the
+// right answer isn't always in the same place but the page is the same every build.
+const rotate = (text: string, n: number) =>
+  [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % n;
+const questions = quizzes[Astro.props.topic].map((q) => {
+  const shift = rotate(q.question, q.options.length);
+  const order = q.options.map((_, i) => (i + shift) % q.options.length);
+  return { ...q, options: order.map((i) => q.options[i]!), answer: order.indexOf(q.answer) };
+});
+const id = `quiz-${Astro.props.topic}`;
+const code = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<fu-quiz class="quiz not-content">
+  <form id={id} novalidate>
+    {questions.map((q, qi) => (
+      <fieldset class="question" data-answer={q.answer}>
+        <legend>
+          <span class="num">{qi + 1}.</span> <span set:html={code(q.question)} />
+        </legend>
+        {q.options.map((option, oi) => (
+          <label class="option">
+            <input type="radio" name={`${id}-q${qi}`} value={oi} />
+            <span set:html={code(option)} />
+          </label>
+        ))}
+        <p class="feedback" aria-live="polite" hidden>
+          <strong class="verdict" />
+          <span set:html={code(q.explain)} />
+        </p>
+      </fieldset>
+    ))}
+    <div class="actions">
+      <button type="submit">Check answers</button>
+      <button type="reset">Try again</button>
+      <output class="score" aria-live="polite"></output>
+    </div>
+  </form>
+</fu-quiz>
+
+<script>
+  class FuQuiz extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const questions = [...form.querySelectorAll<HTMLFieldSetElement>('.question')];
+      const score = form.querySelector('output')!;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let right = 0;
+        for (const q of questions) {
+          const picked = q.querySelector<HTMLInputElement>('input:checked');
+          const correct = picked?.value === q.dataset.answer;
+          if (correct) right++;
+          q.dataset.state = !picked ? 'unanswered' : correct ? 'right' : 'wrong';
+          const feedback = q.querySelector<HTMLElement>('.feedback')!;
+          feedback.hidden = false;
+          feedback.querySelector('.verdict')!.textContent = !picked
+            ? 'Not answered. '
+            : correct
+              ? 'Correct. '
+              : 'Not quite. ';
+        }
+        score.textContent = `${right} of ${questions.length} correct`;
+      });
+
+      form.addEventListener('reset', () => {
+        for (const q of questions) {
+          delete q.dataset.state;
+          q.querySelector<HTMLElement>('.feedback')!.hidden = true;
+        }
+        score.textContent = '';
+      });
+    }
+  }
+  customElements.define('fu-quiz', FuQuiz);
+</script>
+
+<style>
+  .quiz form {
+    display: grid;
+    gap: 1rem;
+  }
+  .question {
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  .question[data-state='right'] {
+    border-color: var(--sl-color-green-high);
+  }
+  .question[data-state='wrong'],
+  .question[data-state='unanswered'] {
+    border-color: var(--sl-color-orange-high);
+  }
+  legend {
+    padding: 0 0.3rem;
+    font-weight: 600;
+  }
+  .num {
+    color: var(--sl-color-gray-2);
+  }
+  .option {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-top: 0.4rem;
+    cursor: pointer;
+  }
+  .feedback {
+    margin: 0.6rem 0 0;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.375rem;
+    background: var(--sl-color-gray-6);
+    font-size: var(--sl-text-sm);
+  }
+  [data-state='right'] .verdict {
+    color: var(--sl-color-green-high);
+  }
+  [data-state='wrong'] .verdict,
+  [data-state='unanswered'] .verdict {
+    color: var(--sl-color-orange-high);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .actions button {
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    font: inherit;
+    cursor: pointer;
+  }
+  .actions button[type='submit'] {
+    background: var(--sl-color-text-accent);
+    border-color: var(--sl-color-text-accent);
+    color: var(--sl-color-text-invert);
+    font-weight: 600;
+  }
+  .score {
+    font-weight: 600;
+  }
+</style>

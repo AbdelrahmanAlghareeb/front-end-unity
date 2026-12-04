@@ -8,6 +8,7 @@ sidebar:
 import { FileTree } from '@astrojs/starlight/components';
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 **One line:** every framework gives you a command that creates a project with a build tool,
 an entry file that starts the app, and a root component that everything else hangs from.
@@ -236,6 +237,10 @@ Without SvelteKit (plain Vite), the entry looks like Vue's:
 - **SvelteKit routing is the folder structure.** `src/routes/contacts/[id]/+page.svelte` is the
   `/contacts/:id` page. There is no route config file.
 - **`index.html` location:** Vite projects keep it at the root; Angular keeps it in `src/`.
+
+## Check yourself
+
+<Quiz topic="structure" />
 
 ## Further reading
 

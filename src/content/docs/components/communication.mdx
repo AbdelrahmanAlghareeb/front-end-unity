@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { ContactPicker as NgDemo } from '../../../demos/communication/angular/contact-picker';
 import VueDemo from '../../../demos/communication/vue/ContactPicker.vue';
@@ -91,6 +92,10 @@ Click a name. The row tells the parent which contact was picked; the parent show
   `onclick`), but any prop name works.
 - **Deep trees:** passing props through many layers ("prop drilling") is a sign you want
   [context / DI](/architecture/dependency-injection/) or [global state](/architecture/global-state/).
+
+## Check yourself
+
+<Quiz topic="communication" />
 
 ## Further reading
 

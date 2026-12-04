@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { StateDemo as NgDemo } from '../../../demos/state/angular/state-demo';
 import VueDemo from '../../../demos/state/vue/StateDemo.vue';
@@ -97,6 +98,10 @@ list updates the count in the header through the store.
 - **Pinia: destructuring a store loses reactivity.** Use `storeToRefs(store)` for state and getters.
 - **Svelte: `$state` can't be reassigned across modules.** Export an object or class instance and
   change its properties, not `export let count = $state(0)`.
+
+## Check yourself
+
+<Quiz topic="state" />
 
 ## Further reading
 

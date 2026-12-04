@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { StylingDemo as NgDemo } from '../../../demos/styling/angular/styling-demo';
 import VueDemo from '../../../demos/styling/vue/StylingDemo.vue';
@@ -92,6 +93,10 @@ badge styles didn't leak out of the component.
 - **Svelte removes unused selectors** and warns about them. A selector for markup in a child
   component counts as unused — wrap it in `:global()`.
 - **Tailwind works the same in all four** — utility classes in the template, no scoping needed.
+
+## Check yourself
+
+<Quiz topic="styling" />
 
 ## Further reading
 

@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 **One line:** server-side rendering (SSR) sends real HTML on the first request — faster first
 paint, better SEO — and then **hydrates** it in the browser so it becomes interactive.
@@ -159,6 +160,10 @@ export const load = async ({ params }) => ({
   becomes client code too.
 - **Static is often enough.** Pages with the same content for everyone (docs, marketing, this
   site) can be prerendered and served from a CDN.
+
+## Check yourself
+
+<Quiz topic="ssr" />
 
 ## Further reading
 

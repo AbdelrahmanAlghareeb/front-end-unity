@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import Quiz from '../../../components/Quiz.astro';
 
 import { ProjectionDemo as NgDemo } from '../../../demos/projection/angular/projection-demo';
 import VueDemo from '../../../demos/projection/vue/ProjectionDemo.vue';
@@ -87,6 +88,10 @@ and what goes in the footer.
 - **React `children` is just a prop.** Anything can go in a prop, so "named slots" need no special API.
 - **Svelte 5: content between a component's tags becomes the `children` snippet.** Render it with
   `{@render children?.()}` — the `?.` handles no content.
+
+## Check yourself
+
+<Quiz topic="projection" />
 
 ## Further reading
 
