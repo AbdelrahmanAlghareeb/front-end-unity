@@ -274,7 +274,12 @@ front-end-unity/
   canonical links and sitemap; CI runs all of it.
 - **Done:** "Check yourself" quizzes (3 questions) on 20 concept pages, accessible radio groups,
   covered by axe and a Playwright test.
-- **Open:** StackBlitz buttons (need the repo on GitHub), Lighthouse run on a deployed URL.
+- **Done:** public repo `AbdelrahmanAlghareeb/front-end-unity`, CI green, deployed to GitHub Pages at
+  https://abdelrahmanalghareeb.github.io/front-end-unity/ on every push. Lighthouse (mobile) on
+  `/`, `/data/binding/`, `/architecture/http/`: 100 performance, accessibility, best practices
+  and SEO.
+- **Open:** StackBlitz buttons — the apps first need to be self-contained (no `../shared` import,
+  no root `node_modules`, no symlink), because StackBlitz opens one folder as a project.
 
 **Phase 4 — Maintenance**
 
