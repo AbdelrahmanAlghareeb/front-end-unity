@@ -11,3 +11,4 @@ apps/*/build
 apps/shared/public
 apps/angular/public
 .claude/worktrees
+.pages-sim

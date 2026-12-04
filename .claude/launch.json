@@ -36,6 +36,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "app:svelte"],
       "port": 5176
+    },
+    {
+      "name": "pages-sim",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4325", "--directory", ".pages-sim"],
+      "port": 4325,
+      "url": "http://localhost:4325"
     }
   ]
 }

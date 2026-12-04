@@ -10,7 +10,12 @@ let started: Promise<unknown> | undefined;
  */
 export const startMockApi = () =>
   (started ??= setupWorker(...handlers)
-    .start({ onUnhandledFrame: 'bypass', quiet: true })
+    .start({
+      onUnhandledFrame: 'bypass',
+      quiet: true,
+      // The worker file is served from public/, under the site's base path
+      serviceWorker: { url: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/mockServiceWorker.js` },
+    })
     .catch((error: unknown) => {
       started = undefined;
       throw error;

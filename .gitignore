@@ -10,3 +10,4 @@ apps/*/dist/
 apps/*/build/
 test-results/
 playwright-report/
+.pages-sim/
