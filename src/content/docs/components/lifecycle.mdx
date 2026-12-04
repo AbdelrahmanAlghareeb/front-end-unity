@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import LifecycleTimeline from '../../../components/LifecycleTimeline.astro';
 
 import { LifecycleDemo as NgDemo } from '../../../demos/lifecycle/angular/lifecycle-demo';
 import VueDemo from '../../../demos/lifecycle/vue/LifecycleDemo.vue';
@@ -37,6 +38,10 @@ code at those moments — to start a timer, measure the DOM, or clean up.
   dependency array decides when it re-runs.
 - **Svelte** has `onMount` / `onDestroy`, but most work goes in `$effect`, which re-runs when the
   state it reads changes — closer to React's effects, without the dependency array.
+
+## The timeline
+
+<LifecycleTimeline />
 
 ## See the order
 

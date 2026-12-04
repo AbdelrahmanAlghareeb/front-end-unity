@@ -4,10 +4,10 @@ import type { Role } from '../../../shared/contacts';
 
 const props = defineProps<{ role: Role }>();
 const colors: Record<Role, string> = {
-  friend: '#2f9e44',
-  family: '#e8590c',
+  friend: '#237032',
+  family: '#c2410c',
   work: '#1971c2',
-  other: '#868e96',
+  other: '#5c636a',
 };
 const color = computed(() => colors[props.role]);
 </script>
@@ -22,9 +22,9 @@ const color = computed(() => colors[props.role]);
   /* v-bind() in CSS: a reactive value becomes a CSS variable */
   --accent: v-bind(color);
   padding: 0.15rem 0.6rem;
-  border: 1px solid var(--accent);
   border-radius: 999px;
-  color: var(--accent);
+  background: var(--accent);
+  color: #fff; /* every role colour has ≥ 5:1 contrast with white */
   font-weight: 600;
   text-transform: uppercase;
   font-size: 0.75rem;

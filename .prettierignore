@@ -10,3 +10,4 @@ apps/*/dist
 apps/*/build
 apps/shared/public
 apps/angular/public
+.claude/worktrees

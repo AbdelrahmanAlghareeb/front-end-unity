@@ -35,15 +35,31 @@ const angularHmrGuard = () => ({
   },
 });
 
+/**
+ * The public URL, e.g. SITE_URL=https://example.com npm run build.
+ * With it, Astro writes canonical links and a sitemap and the share image gets
+ * an absolute URL (which social sites require). Without it the site still builds.
+ */
+const site = process.env.SITE_URL || undefined;
+const ogImage = site ? new URL('/og.png', site).href : '/og.png';
+
 // Each framework only compiles files inside its own demo folders, so the
 // four JSX/TS compilers never fight over the same file.
 export default defineConfig({
+  site,
   vite: { plugins: [angularHmrGuard()] },
   integrations: [
     starlight({
       title: 'Front-End Unity',
       description: 'Angular, Vue, React and Svelte compared, one concept at a time.',
       customCss: ['./src/styles/demos.css'],
+      head: [
+        { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
+      ],
       sidebar: [
         { label: 'Start here', items: [{ label: 'Welcome', link: '/' }] },
         { label: 'Basics', items: [{ autogenerate: { directory: 'basics' } }] },

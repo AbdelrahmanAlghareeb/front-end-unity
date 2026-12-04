@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        display: grid;
+        place-items: center;
+        background: #14161f;
+        color: #e8eaf0;
+        font-family: system-ui, sans-serif;
+      }
+      .card {
+        width: 1040px;
+      }
+      h1 {
+        font-size: 92px;
+        margin: 0 0 18px;
+        letter-spacing: -2px;
+      }
+      p {
+        font-size: 38px;
+        margin: 0 0 56px;
+        color: #b9bfcc;
+      }
+      .row {
+        display: flex;
+        gap: 22px;
+      }
+      .pill {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 28px;
+        border-radius: 999px;
+        background: #1f2333;
+        font-size: 32px;
+        font-weight: 600;
+      }
+      .dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Front-End Unity</h1>
+      <p>One concept at a time, side by side, with live demos.</p>
+      <div class="row">
+        <span class="pill"><span class="dot" style="background: #dd0031"></span>Angular</span>
+        <span class="pill"><span class="dot" style="background: #42b883"></span>Vue</span>
+        <span class="pill"><span class="dot" style="background: #58c4dc"></span>React</span>
+        <span class="pill"><span class="dot" style="background: #ff3e00"></span>Svelte</span>
+      </div>
+    </div>
+  </body>
+</html>

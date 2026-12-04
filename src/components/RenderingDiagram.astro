@@ -1,0 +1,212 @@
+---
+/**
+ * The same small tree in each framework: Parent has new state, Child A reads
+ * a prop that changed, Child B didn't change. Colours show what work runs.
+ */
+type Level = 'rerun' | 'check' | 'skip';
+const cards: { name: string; dot: string; parent: Level; a: Level; b: Level; note: string }[] = [
+  {
+    name: 'React',
+    dot: '#58c4dc',
+    parent: 'rerun',
+    a: 'rerun',
+    b: 'rerun',
+    note: 'Re-runs the whole subtree, then diffs (memo() skips B)',
+  },
+  {
+    name: 'Angular',
+    dot: '#dd0031',
+    parent: 'rerun',
+    a: 'rerun',
+    b: 'check',
+    note: 'Re-checks bindings; OnPush would skip B',
+  },
+  {
+    name: 'Vue',
+    dot: '#42b883',
+    parent: 'rerun',
+    a: 'rerun',
+    b: 'skip',
+    note: 'Re-renders only components whose data changed',
+  },
+  {
+    name: 'Svelte',
+    dot: '#ff3e00',
+    parent: 'check',
+    a: 'check',
+    b: 'skip',
+    note: 'Updates only the DOM nodes that read the value',
+  },
+];
+const label: Record<Level, string> = { rerun: 're-runs', check: 'light update', skip: 'untouched' };
+---
+
+<figure class="rendering not-content" aria-labelledby="rendering-caption">
+  <div class="cards">
+    {cards.map((c) => (
+      <section
+        class="card"
+        aria-label={`${c.name}: parent ${label[c.parent]}, child A ${label[c.a]}, child B ${label[c.b]}`}
+      >
+        <h4>
+          <span class="dot" style={`background:${c.dot}`} aria-hidden="true" />
+          {c.name}
+        </h4>
+        <svg viewBox="0 0 200 120" role="img" aria-hidden="true">
+          <line x1="100" y1="36" x2="52" y2="78" class="edge" />
+          <line x1="100" y1="36" x2="148" y2="78" class="edge" />
+          <g class={`node ${c.parent}`}>
+            <rect x="60" y="8" width="80" height="30" rx="7" />
+            <text x="100" y="27">
+              Parent
+            </text>
+          </g>
+          <g class={`node ${c.a}`}>
+            <rect x="12" y="78" width="80" height="30" rx="7" />
+            <text x="52" y="97">
+              Child A
+            </text>
+          </g>
+          <g class={`node ${c.b}`}>
+            <rect x="108" y="78" width="80" height="30" rx="7" />
+            <text x="148" y="97">
+              Child B
+            </text>
+          </g>
+        </svg>
+        <p>{c.note}</p>
+      </section>
+    ))}
+  </div>
+  <ul class="legend">
+    <li>
+      <span class="swatch rerun" />
+      re-runs / re-renders
+    </li>
+    <li>
+      <span class="swatch check" />
+      light update (bindings or single nodes)
+    </li>
+    <li>
+      <span class="swatch skip" />
+      untouched
+    </li>
+  </ul>
+  <figcaption id="rendering-caption">
+    The parent's state changed; Child A gets a changed prop, Child B doesn't.
+  </figcaption>
+</figure>
+
+<style>
+  .rendering {
+    margin-block: 1.5rem;
+    container-type: inline-size;
+  }
+  /* 4 across when there's room, 2×2 otherwise, 1 per row on phones */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @container (min-width: 44rem) {
+    .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @container (max-width: 26rem) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    padding: 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.3rem;
+    font-size: var(--sl-text-sm);
+  }
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .edge {
+    stroke: var(--sl-color-gray-4);
+    stroke-width: 2;
+  }
+  .node rect {
+    stroke-width: 2;
+  }
+  .node text {
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    fill: var(--sl-color-white);
+  }
+  .rerun rect,
+  .swatch.rerun {
+    fill: var(--sl-color-accent-low);
+    background: var(--sl-color-accent-low);
+    stroke: var(--sl-color-accent);
+    border: 2px solid var(--sl-color-accent);
+  }
+  .check rect,
+  .swatch.check {
+    fill: var(--sl-color-gray-6);
+    background: var(--sl-color-gray-6);
+    stroke: var(--sl-color-accent);
+    stroke-dasharray: 5 3;
+    border: 2px dashed var(--sl-color-accent);
+  }
+  .skip rect,
+  .swatch.skip {
+    fill: transparent;
+    background: transparent;
+    stroke: var(--sl-color-gray-5);
+    border: 2px solid var(--sl-color-gray-5);
+  }
+  .skip text {
+    fill: var(--sl-color-gray-3);
+  }
+  .card p {
+    margin: 0.3rem 0 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.7rem 0 0;
+    font-size: var(--sl-text-xs);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .swatch {
+    display: inline-block;
+    width: 1rem;
+    height: 0.8rem;
+    border-radius: 0.2rem;
+    box-sizing: border-box;
+  }
+  figcaption {
+    margin-top: 0.4rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

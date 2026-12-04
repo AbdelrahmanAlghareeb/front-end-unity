@@ -13,6 +13,19 @@ npm run check      # type check
 npm run format     # prettier
 ```
 
+## Tests
+
+```bash
+npm test            # Vitest: the Testing page's component tests, one project per framework
+npm run build       # then…
+npm run test:e2e    # Playwright: every page loads and hydrates without errors,
+                    # axe WCAG 2.1 AA checks in light and dark mode, tab keyboard behaviour
+```
+
+Playwright uses your installed Google Chrome; set `PW_CHANNEL=` (empty) to use Playwright's
+Chromium (`npx playwright install chromium`). Set `SITE_URL=https://…` when building for
+deployment to get canonical links, a sitemap and an absolute share-image URL.
+
 ## Contacts apps
 
 The same Contacts app in each framework, in `apps/` (see the site's "Contacts apps" page):

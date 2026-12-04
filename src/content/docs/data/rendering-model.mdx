@@ -8,6 +8,7 @@ sidebar:
 import Compare from '../../../components/Compare.astro';
 import MappingTable from '../../../components/MappingTable.astro';
 import VersionBadge from '../../../components/VersionBadge.astro';
+import RenderingDiagram from '../../../components/RenderingDiagram.astro';
 
 import { RenderDemo as NgDemo } from '../../../demos/rendering/angular/render-demo';
 import VueDemo from '../../../demos/rendering/vue/RenderDemo.vue';
@@ -34,6 +35,8 @@ work it does to find out is the biggest difference between them.
 | **Angular** | Checks the bindings of the affected components (zoneless: views marked dirty by signals, events or inputs). `Default` children of a checked component are checked too; `OnPush` children are skipped unless their inputs or signals changed | Component (template bindings) |
 | **Vue**     | Re-renders only the components whose templates read the changed value, with a compiler-optimised virtual DOM diff                                                                                                                           | Component                     |
 | **Svelte**  | Runs the compiled code that updates exactly the DOM nodes that read the value. No virtual DOM, no component re-render                                                                                                                       | DOM node                      |
+
+<RenderingDiagram />
 
 ## Try it
 

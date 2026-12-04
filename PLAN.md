@@ -267,8 +267,13 @@ front-end-unity/
 
 **Phase 3 — Polish**
 
-- StackBlitz buttons, quizzes, lifecycle and rendering diagrams.
-- Accessibility pass, Lighthouse, SEO and Open Graph images.
+- **Done:** Vitest runs the Testing page's examples for real (`npm test`); Playwright smoke test
+  on every page (loads, hydrates, no console errors), axe WCAG 2.1 AA in light and dark (all
+  pass after contrast and focus fixes), keyboard-accessible framework tabs; lifecycle timeline
+  and rendering-model diagrams; share image, Open Graph/Twitter tags, optional `SITE_URL` for
+  canonical links and sitemap; CI runs all of it.
+- **Open:** StackBlitz buttons (need the repo on GitHub), quizzes, Lighthouse run on a deployed
+  URL.
 
 **Phase 4 — Maintenance**
 

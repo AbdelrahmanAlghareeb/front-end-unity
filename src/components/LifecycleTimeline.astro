@@ -1,0 +1,166 @@
+---
+/**
+ * The life of a component as five phases (columns) with each framework's
+ * hooks (rows). Pure HTML/CSS so it reads well with a screen reader and
+ * scrolls sideways on small screens.
+ */
+const phases = ['Created', 'Inputs ready', 'In the DOM', 'Updates (repeat)', 'Destroyed'];
+
+const rows: { name: string; dot: string; hooks: string[][] }[] = [
+  {
+    name: 'Angular',
+    dot: '#dd0031',
+    hooks: [
+      ['constructor'],
+      ['ngOnChanges', 'ngOnInit'],
+      ['afterNextRender'],
+      ['ngOnChanges', 'effect()', 'afterEveryRender'],
+      ['ngOnDestroy', 'DestroyRef'],
+    ],
+  },
+  {
+    name: 'Vue',
+    dot: '#42b883',
+    hooks: [
+      ['<script setup>'],
+      ['(props ready in setup)', 'onBeforeMount'],
+      ['onMounted'],
+      ['watch', 'onBeforeUpdate', 'onUpdated'],
+      ['onBeforeUnmount', 'onUnmounted'],
+    ],
+  },
+  {
+    name: 'React',
+    dot: '#58c4dc',
+    hooks: [
+      ['(function body runs on every render)'],
+      ['render'],
+      ['useLayoutEffect', 'useEffect'],
+      ['render', 'effect cleanup → effect'],
+      ['effect cleanups'],
+    ],
+  },
+  {
+    name: 'Svelte',
+    dot: '#ff3e00',
+    hooks: [
+      ['<script>'],
+      ['(props ready in script)', '$effect.pre'],
+      ['onMount', '$effect'],
+      ['$effect.pre', '$effect teardown → $effect'],
+      ['$effect teardown', 'onDestroy'],
+    ],
+  },
+];
+---
+
+<figure class="timeline not-content" aria-labelledby="lifecycle-caption">
+  <div class="scroll" tabindex="0" role="region" aria-label="Lifecycle timeline (scrolls sideways)">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">
+            <span class="sr-only">Framework</span>
+          </th>
+          {phases.map((p, i) => (
+            <th scope="col">
+              <span class="step">{i + 1}</span>
+              {p}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">
+              <span class="dot" style={`background:${row.dot}`} aria-hidden="true" />
+              {row.name}
+            </th>
+            {row.hooks.map((cell) => (
+              <td>
+                {cell.map((h) => (
+                  <code>{h}</code>
+                ))}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <figcaption id="lifecycle-caption">
+    A component's life, left to right. Column 4 repeats every time its data changes.
+  </figcaption>
+</figure>
+
+<style>
+  .timeline {
+    margin-block: 1.5rem;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: separate;
+    border-spacing: 0.35rem;
+    min-width: 46rem;
+    width: 100%;
+    font-size: var(--sl-text-xs);
+  }
+  thead th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    padding: 0.4rem 0.5rem;
+    border-bottom: 3px solid var(--sl-color-accent);
+  }
+  .step {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    font-size: 0.7rem;
+  }
+  tbody th {
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 600;
+    padding-right: 0.5rem;
+  }
+  .dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+  }
+  td {
+    vertical-align: top;
+    padding: 0.4rem;
+    background: var(--sl-color-gray-6);
+    border-radius: 0.4rem;
+  }
+  td code {
+    display: block;
+    width: fit-content;
+    margin: 0.15rem 0;
+    font-size: 0.72rem;
+  }
+  figcaption {
+    margin-top: 0.4rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+</style>

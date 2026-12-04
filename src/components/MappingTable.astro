@@ -20,7 +20,12 @@ const cell = (text: string) =>
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 ---
 
-<div class="mapping">
+<div
+  class="mapping"
+  tabindex="0"
+  role="region"
+  aria-label={`${Astro.props.topic} mapping table (scrolls sideways)`}
+>
   <table>
     <thead>
       <tr>

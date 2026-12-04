@@ -33,6 +33,8 @@ interface Props {
 
 const { code = {}, files = {}, demo = true } = Astro.props;
 const shown = frameworks.filter((f) => code[f.id] !== undefined || Astro.slots.has(f.id));
+// Unique ids so each tab can point at its panel (aria-controls / aria-labelledby)
+const uid = `cmp-${Math.random().toString(36).slice(2, 8)}`;
 const sources = (id: FrameworkId) => {
   const src = code[id];
   if (src === undefined) return [];
@@ -44,7 +46,14 @@ const sources = (id: FrameworkId) => {
   <div class="toolbar not-content" role="group" aria-label="Choose framework">
     <div class="tabs" role="tablist">
       {shown.map((f) => (
-        <button type="button" role="tab" data-fw={f.id} aria-selected="false">
+        <button
+          type="button"
+          role="tab"
+          id={`${uid}-tab-${f.id}`}
+          aria-controls={`${uid}-panel-${f.id}`}
+          data-fw={f.id}
+          aria-selected="false"
+        >
           <span class={`dot dot-${f.id}`} aria-hidden="true" />
           {f.name}
           <span class="ver">{f.version}</span>
@@ -64,7 +73,13 @@ const sources = (id: FrameworkId) => {
 
   <div class="panels">
     {shown.map((f) => (
-      <section class="panel" data-fw={f.id} role="tabpanel" aria-label={f.name}>
+      <section
+        class="panel"
+        data-fw={f.id}
+        role="tabpanel"
+        id={`${uid}-panel-${f.id}`}
+        aria-labelledby={`${uid}-tab-${f.id}`}
+      >
         <h4 class="panel-title not-content">
           <span class={`dot dot-${f.id}`} aria-hidden="true" />
           {f.name} {f.version}
@@ -127,6 +142,26 @@ const sources = (id: FrameworkId) => {
           write({ ...p, primary, secondary: primary === p.secondary ? p.primary : p.secondary });
         }),
       );
+      // Arrow keys move between tabs (WAI-ARIA tabs pattern); only the selected tab is in the tab order
+      this.querySelector('[role=tablist]')!.addEventListener('keydown', (e) => {
+        const ev = e as KeyboardEvent;
+        const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+        if (i < 0) return;
+        const next =
+          ev.key === 'ArrowRight'
+            ? (i + 1) % tabs.length
+            : ev.key === 'ArrowLeft'
+              ? (i - 1 + tabs.length) % tabs.length
+              : ev.key === 'Home'
+                ? 0
+                : ev.key === 'End'
+                  ? tabs.length - 1
+                  : -1;
+        if (next < 0) return;
+        ev.preventDefault();
+        tabs[next]!.focus();
+        tabs[next]!.click();
+      });
       split.addEventListener('change', () => write({ ...read(), split: split.checked }));
       secondary.addEventListener('change', () => write({ ...read(), secondary: secondary.value }));
 
@@ -149,9 +184,10 @@ const sources = (id: FrameworkId) => {
       [...select.options].forEach((o) => (o.disabled = o.value === primary));
       if (second) select.value = second;
 
-      this.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((t) =>
-        t.setAttribute('aria-selected', String(t.dataset.fw === primary)),
-      );
+      this.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((t) => {
+        t.setAttribute('aria-selected', String(t.dataset.fw === primary));
+        t.tabIndex = t.dataset.fw === primary ? 0 : -1;
+      });
       this.querySelectorAll<HTMLElement>('.panel').forEach((el) => {
         const fw = el.dataset.fw;
         el.hidden = !(fw === primary || (split && fw === second));

@@ -22,18 +22,29 @@ function ContactPanel() {
   );
 }
 
-const colors = ['#e8590c', '#2f9e44', '#1971c2', '#9c36b5'];
+const colors = [
+  { name: 'Orange', value: '#c2410c' },
+  { name: 'Green', value: '#237032' },
+  { name: 'Blue', value: '#1971c2' },
+  { name: 'Purple', value: '#862e9c' },
+];
 
 export function AccentDemo() {
-  const [color, setColor] = useState(colors[0]!);
+  const [color, setColor] = useState(colors[0]!.value);
   return (
     // React 19: <Context value> replaces <Context.Provider value>
     <AccentContext value={color}>
       <div className="row">
         {colors.map((c) => (
-          <button key={c} type="button" style={{ color: c }} onClick={() => setColor(c)}>
-            ●
-          </button>
+          <button
+            key={c.value}
+            type="button"
+            className="swatch"
+            style={{ background: c.value }}
+            aria-label={c.name}
+            aria-pressed={color === c.value}
+            onClick={() => setColor(c.value)}
+          />
         ))}
       </div>
       <ContactPanel />

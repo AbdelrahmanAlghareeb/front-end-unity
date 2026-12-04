@@ -12,8 +12,15 @@ import VersionBadge from '../../../components/VersionBadge.astro';
 **One line:** render a component, act like a user, check what the user would see. All four now
 use **Vitest** as the default test runner.
 
-The tests below target the search box from [Data binding](/data/binding/). They follow each
-library's documented API, but this site doesn't run them yet (a test setup is planned for Phase 3).
+The tests below target the search box from [Data binding](/data/binding/). They are real: this
+site runs them with `npm test` (files in `tests/unit/`, one Vitest project per framework in
+`vitest.config.ts`).
+
+**Setup this site needed:** each framework's compiler as a Vite plugin (`@vitejs/plugin-react`,
+`@vitejs/plugin-vue`, `@sveltejs/vite-plugin-svelte`, Analog's Angular plugin), `jsdom` as the
+environment, Svelte's `browser` export condition, and for Angular a setup file that calls
+`TestBed.initTestEnvironment()` with `provideZonelessChangeDetection()`. New Angular CLI projects
+generate all of this for you.
 
 ## Mental model
 

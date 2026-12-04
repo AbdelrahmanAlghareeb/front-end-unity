@@ -3,16 +3,28 @@ import { provide, ref } from 'vue';
 import { AccentKey } from './accent';
 import ContactPanel from './ContactPanel.vue';
 
-const colors = ['#e8590c', '#2f9e44', '#1971c2', '#9c36b5'];
-const color = ref(colors[0]!);
+const colors = [
+  { name: 'Orange', value: '#c2410c' },
+  { name: 'Green', value: '#237032' },
+  { name: 'Blue', value: '#1971c2' },
+  { name: 'Purple', value: '#862e9c' },
+];
+const color = ref(colors[0]!.value);
 provide(AccentKey, color); // available to every descendant
 </script>
 
 <template>
   <div class="row">
-    <button v-for="c in colors" :key="c" type="button" :style="{ color: c }" @click="color = c">
-      ●
-    </button>
+    <button
+      v-for="c in colors"
+      :key="c.value"
+      type="button"
+      class="swatch"
+      :style="{ background: c.value }"
+      :aria-label="c.name"
+      :aria-pressed="color === c.value"
+      @click="color = c.value"
+    ></button>
   </div>
   <ContactPanel />
 </template>

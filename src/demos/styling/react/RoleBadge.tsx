@@ -3,10 +3,10 @@ import type { Role } from '../../../shared/contacts';
 import styles from './RoleBadge.module.css';
 
 const colors: Record<Role, string> = {
-  friend: '#2f9e44',
-  family: '#e8590c',
+  friend: '#237032',
+  family: '#c2410c',
   work: '#1971c2',
-  other: '#868e96',
+  other: '#5c636a',
 };
 
 export function RoleBadge({ role }: { role: Role }) {

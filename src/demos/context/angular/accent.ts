@@ -3,7 +3,7 @@ import { Component, Injectable, inject, signal } from '@angular/core';
 /** The shared value. Provided by a parent, injected by any descendant. */
 @Injectable()
 export class Accent {
-  readonly color = signal('#e8590c');
+  readonly color = signal('#c2410c');
 }
 
 @Component({
@@ -36,8 +36,15 @@ export class ContactPanel {}
   providers: [Accent], // a new Accent for this subtree
   template: `
     <div class="row">
-      @for (c of colors; track c) {
-        <button type="button" [style.color]="c" (click)="accent.color.set(c)">●</button>
+      @for (c of colors; track c.value) {
+        <button
+          type="button"
+          class="swatch"
+          [style.background]="c.value"
+          [attr.aria-label]="c.name"
+          [attr.aria-pressed]="accent.color() === c.value"
+          (click)="accent.color.set(c.value)"
+        ></button>
       }
     </div>
     <app-contact-panel />
@@ -45,5 +52,10 @@ export class ContactPanel {}
 })
 export class AccentDemo {
   accent = inject(Accent);
-  colors = ['#e8590c', '#2f9e44', '#1971c2', '#9c36b5'];
+  colors = [
+    { name: 'Orange', value: '#c2410c' },
+    { name: 'Green', value: '#237032' },
+    { name: 'Blue', value: '#1971c2' },
+    { name: 'Purple', value: '#862e9c' },
+  ];
 }
